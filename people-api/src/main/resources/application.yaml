@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: people-api
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/people_db
+    username: people_user
+    password: people_pass
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # Deixe como 'validate' para o Flyway assumir o controle
+      ddl-auto: validate 
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    # Útil para sincronizar caso o banco já exista
+    baseline-on-migrate: true 
