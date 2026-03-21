@@ -9,9 +9,9 @@ spring:
     driver-class-name: org.postgresql.Driver
 
   jpa:
+    open-in-view: false
     hibernate:
-      # Deixe como 'validate' para o Flyway assumir o controle
-      ddl-auto: validate 
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:
@@ -19,5 +19,4 @@ spring:
 
   flyway:
     enabled: true
-    # Útil para sincronizar caso o banco já exista
-    baseline-on-migrate: true 
+    baseline-on-migrate: true
