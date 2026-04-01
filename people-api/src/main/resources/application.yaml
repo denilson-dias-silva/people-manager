@@ -1,3 +1,6 @@
+jwt:
+  secret: bXlzdXBlcnNlY3JldGtleW15c3VwZXJzZWNyZXRrZXk=
+
 spring:
   application:
     name: people-api
@@ -20,3 +23,7 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+
+  messages:
+    basename: messages/messages
+    encoding: UTF-8

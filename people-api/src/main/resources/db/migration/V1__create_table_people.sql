@@ -36,6 +36,22 @@ CREATE TABLE person (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 5. tabela para controle de tokens de sessão
+CREATE TABLE refresh_tokens (
+    id BIGSERIAL PRIMARY KEY,
+    token VARCHAR(255) NOT NULL,
+    expiration TIMESTAMP NOT NULL,
+    user_id BIGINT NOT NULL,
+    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
 INSERT INTO roles (name) VALUES
 ('ROLE_ADMIN'),
 ('ROLE_USER');
+
+-- senha 123456
+INSERT INTO users (username, password)
+VALUES ('user_admin', '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK');
+
+INSERT INTO public.users_roles (user_id, role_id)
+VALUES(1, 1);
