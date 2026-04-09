@@ -15,7 +15,7 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -27,3 +27,27 @@ spring:
   messages:
     basename: messages/messages
     encoding: UTF-8
+
+logging:
+  level:
+    root: INFO
+    com.peoplemanager: DEBUG
+
+    # 🔇 reduzir barulho
+    org.springframework: WARN
+    org.hibernate: WARN
+    org.flywaydb: WARN
+    org.apache.catalina: WARN
+    org.springdoc: WARN
+
+  file:
+    name: logs/app.log
+
+  logback:
+      rollingpolicy:
+        max-file-size: 5MB       # 🔥 tamanho máximo por arquivo
+        max-history: 4           # 🔁 quantidade de arquivos antigos
+        total-size-cap: 20MB     # 🧱 limite total de todos os logs    
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

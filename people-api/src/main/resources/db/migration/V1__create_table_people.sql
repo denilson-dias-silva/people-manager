@@ -45,13 +45,51 @@ CREATE TABLE refresh_tokens (
     CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+CREATE TABLE permissions (
+     id BIGSERIAL PRIMARY KEY,
+     name VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE roles_permissions (
+   role_id BIGINT NOT NULL,
+   permission_id BIGINT NOT NULL,
+   PRIMARY KEY (role_id, permission_id),
+   FOREIGN KEY (role_id) REFERENCES roles(id),
+   FOREIGN KEY (permission_id) REFERENCES permissions(id)
+);
+
 INSERT INTO roles (name) VALUES
-('ROLE_ADMIN'),
-('ROLE_USER');
+    ('ROLE_ADMIN'),
+    ('ROLE_USER');
 
 -- senha 123456
-INSERT INTO users (username, password)
-VALUES ('user_admin', '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK');
+INSERT INTO users (username, password) VALUES
+    ('user_admin', '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK'),
+    ('user_default', '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK');
 
-INSERT INTO public.users_roles (user_id, role_id)
-VALUES(1, 1);
+INSERT INTO users_roles (user_id, role_id) VALUES
+    (1, 1),
+    (2, 2);
+
+INSERT INTO permissions (name) VALUES
+    ('READ_USER'),
+    ('CREATE_USER'),
+    ('UPDATE_USER'),
+    ('DELETE_USER'),
+
+    ('READ_PERSON'),
+    ('CREATE_PERSON'),
+    ('UPDATE_PERSON'),
+    ('DELETE_PERSON');
+
+-- ROLE_ADMIN → tudo
+INSERT INTO roles_permissions
+SELECT r.id, p.id
+FROM roles r, permissions p
+WHERE r.name = 'ROLE_ADMIN';
+
+-- ROLE_USER → apenas leitura
+INSERT INTO roles_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM roles r JOIN permissions p ON p.name IN ('READ_USER', 'READ_PERSON')
+WHERE r.name = 'ROLE_USER';

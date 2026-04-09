@@ -2,23 +2,24 @@ package com.peoplemanager.peopleapi.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
-/*
- * É uma classe que captura exceções da aplicação inteira e transforma em respostas HTTP padronizadas.
- * @RestControllerAdvice > interceptar exceções de TODOS os controllers
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // 🔴 Validação (@Valid)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiError handleValidation(MethodArgumentNotValidException ex,HttpServletRequest request) {
+    public ApiError handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
+
         String message = ex.getBindingResult()
                 .getFieldErrors()
                 .stream()
@@ -26,40 +27,55 @@ public class GlobalExceptionHandler {
                 .findFirst()
                 .orElse("Validation error");
 
+        log.warn("Validation error: {} {} -> {}",  request.getMethod(), request.getRequestURI(), message);
+
         return buildError(HttpStatus.BAD_REQUEST, message, request);
     }
 
     // 🟡 Regra de negócio
     @ExceptionHandler(BusinessException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ApiError handleBusiness(BusinessException ex,HttpServletRequest request) {
+    public ApiError handleBusiness(BusinessException ex, HttpServletRequest request) {
+
+        log.warn("Business exception: {} {} -> {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+
         return buildError(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
+    // 🔴 Validação de parâmetros (query/path)
     @ExceptionHandler(ConstraintViolationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiError handleConstraintViolation(ConstraintViolationException ex,HttpServletRequest request) {
-        // Pegamos apenas a primeira mensagem de erro encontrada
+    public ApiError handleConstraintViolation(ConstraintViolationException ex, HttpServletRequest request) {
+
         String message = ex.getConstraintViolations()
                 .stream()
                 .map(violation -> violation.getMessage())
                 .findFirst()
                 .orElse("Parâmetro inválido");
 
+        log.warn("Constraint violation: {} {} -> {}", request.getMethod(), request.getRequestURI(), message);
+
         return buildError(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    // 🔐 Erros de autenticação
+    @ExceptionHandler({BadCredentialsException.class, InternalAuthenticationServiceException.class})
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ApiError handleAuthenticationError(Exception ex, HttpServletRequest request) {
+
+        log.warn("Authentication error: {} {} -> {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+
+        return buildError(HttpStatus.UNAUTHORIZED, "Usuário ou senha inválidos", request);
     }
 
     // ⚫ Genérico (última linha de defesa)
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ApiError handleGeneric(Exception ex,HttpServletRequest request) {
-        return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error", request);
-    }
+    public ApiError handleGeneric(Exception ex, HttpServletRequest request) {
 
-    @ExceptionHandler({BadCredentialsException.class, InternalAuthenticationServiceException.class})
-    @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    public ApiError handleAuthenticationError(Exception ex, HttpServletRequest request) {
-        return buildError(HttpStatus.UNAUTHORIZED, "Usuário ou senha inválidos", request);
+        log.error("Unexpected error: {} {}", request.getMethod(), request.getRequestURI(), ex ); // stacktrace completo);
+
+        return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error", request);
     }
 
     // 🔧 Helper

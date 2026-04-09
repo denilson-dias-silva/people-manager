@@ -6,6 +6,14 @@ docker compose up -d
 # Parar doker:
 docker compose down
 
+# Alterações tabela:
+docker exec -it people_postgres psql -U people_user -d people_db
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+ou
+docker compose down -v
+docker compose up -d
+
 # Inicar a aplicação:
 mvn spring-boot:run
 
@@ -37,11 +45,3 @@ POST /users
 	"password": "123456",
 	"roleIds": [1]
 }
-
-# Alterações tabela:
-docker exec -it people_postgres psql -U people_user -d people_db
-DROP SCHEMA public CASCADE;
-CREATE SCHEMA public;
-ou
-docker compose down -v
-docker compose up -d

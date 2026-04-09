@@ -5,6 +5,7 @@ import com.peoplemanager.peopleapi.dto.UserDTO;
 import com.peoplemanager.peopleapi.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,26 +21,31 @@ public class UserController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('READ_USER')")
     public List<UserDTO> findAll() {
         return service.findAll();
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('READ_USER')")
     public UserDTO findById(@PathVariable Long id) {
         return service.findById(id);
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('CREATE_USER')")
     public UserDTO create(@RequestBody @Valid CreateUserDTO dto) {
         return service.create(dto);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('UPDATE_USER')")
     public UserDTO update(@PathVariable Long id, @RequestBody @Valid CreateUserDTO dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('DELETE_USER')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();

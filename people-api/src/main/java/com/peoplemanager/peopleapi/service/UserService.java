@@ -8,6 +8,8 @@ import com.peoplemanager.peopleapi.exception.BusinessException;
 import com.peoplemanager.peopleapi.mapper.UserMapper;
 import com.peoplemanager.peopleapi.repository.RoleRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +20,7 @@ import java.util.Set;
 @Service
 public class UserService {
 
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final UserRepository repository;
     private final RoleRepository roleRepository;
     private final UserMapper mapper;
@@ -31,8 +34,10 @@ public class UserService {
     }
 
     public UserDTO create(CreateUserDTO dto) {
+        log.info("Criando usuário: {}", dto.getUsername());
 
         if (repository.existsByUsername(dto.getUsername())) {
+            log.warn("Tentativa de criar usuário já existente: {}", dto.getUsername());
             throw new BusinessException("Username already exists");
         }
 
@@ -45,7 +50,7 @@ public class UserService {
         user.setEnabled(true);
 
         User saved = repository.save(user);
-
+        log.info("Usuário criado com sucesso: {}", user.getUsername());
         return mapper.toDTO(saved);
     }
 
@@ -80,6 +85,7 @@ public class UserService {
     public UserDTO findById(Long id) {
         User user = repository.findById(id).orElseThrow(() -> new BusinessException("User not found"));
 
+        log.info("Usuário {} localizao.", user.getUsername());
         return mapper.toDTO(user);
     }
 

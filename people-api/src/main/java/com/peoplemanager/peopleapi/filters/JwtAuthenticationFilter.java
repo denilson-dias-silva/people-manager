@@ -5,6 +5,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,10 +16,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
-
+import java.util.stream.Stream;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
     private final JwtService jwtService;
 
     public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
@@ -36,20 +39,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             String token = authHeader.substring(7);
-
             String username = jwtService.extractUsername(token);
 
             // Evita sobrescrever autenticação existente
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                // 🔥 Extrai roles direto do token
                 List<String> roles = jwtService.extractRoles(token);
+                List<String> permissions = jwtService.extractPermissions(token);
 
-                var authorities = roles.stream()
+                // 🔥 Junta tudo (roles + permissions)
+                List<SimpleGrantedAuthority> authorities = Stream.concat(
+                                roles.stream(),
+                                permissions.stream()
+                        )
                         .map(SimpleGrantedAuthority::new)
                         .toList();
 
-                // Cria autenticação sem precisar de UserDetails
+                // 🔥 Cria autenticação
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
                                 username,
@@ -57,18 +63,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 authorities
                         );
 
-                authToken.setDetails(
-                        new WebAuthenticationDetailsSource().buildDetails(request)
-                );
-
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 // 🔥 Define usuário como autenticado
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
 
         } catch (Exception ex) {
             // Token inválido → não autentica (segue fluxo)
-            // opcional: logar erro
-            System.out.println("Erro ao validar JWT: " + ex.getMessage());
+            log.warn("Erro ao validar JWT", ex);
         }
 
         filterChain.doFilter(request, response);

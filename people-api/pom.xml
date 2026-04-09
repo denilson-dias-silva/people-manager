@@ -133,6 +133,27 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Dependencias para tests-->
+        <!-- Junit + Mockito-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+        </dependency>
+
+        <!-- Dependencia para o banco H2 - teste integrado-->
+        <!-- escope teste, só existe nos testes -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>

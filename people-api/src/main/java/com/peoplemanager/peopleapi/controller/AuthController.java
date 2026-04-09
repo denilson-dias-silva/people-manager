@@ -9,7 +9,6 @@ import com.peoplemanager.peopleapi.service.RefreshTokenService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,6 +53,14 @@ public class AuthController {
                 "accessToken", accessToken,
                 "refreshToken", refreshToken
         ));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(@RequestBody RefreshTokenRequestDTO request) {
+
+        refreshTokenService.delete(request.getRefreshToken());
+
+        return ResponseEntity.ok("Logout realizado com sucesso");
     }
 
     @PostMapping("/refresh")

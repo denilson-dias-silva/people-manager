@@ -16,6 +16,7 @@ import java.util.*;
 public class JwtService {
 
     private final JwtProperties properties;
+    public static final long FIFTEEN_MINUTES_ON_MILLIS = 15 * 60 * 1000L;
 
     // ✅ CONSTRUTOR OBRIGATÓRIO (injeção de dependência)
     public JwtService(JwtProperties properties) {
@@ -27,16 +28,21 @@ public class JwtService {
 
         Map<String, Object> claims = new HashMap<>();
 
-        claims.put("roles", userDetails.getAuthorities()
-                .stream()
+        claims.put("roles", userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
+                .filter(auth -> auth.startsWith("ROLE_"))
+                .toList());
+
+        claims.put("permissions", userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(auth -> !auth.startsWith("ROLE_"))
                 .toList());
 
         return Jwts.builder()
                 .claims(claims)
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
+                .expiration(new Date(System.currentTimeMillis() + FIFTEEN_MINUTES_ON_MILLIS))
                 .signWith(getSignKey())
                 .compact();
     }
@@ -57,6 +63,17 @@ public class JwtService {
         List<?> roles = claims.get("roles", List.class);
 
         return roles.stream()
+                .map(Object::toString)
+                .toList();
+    }
+
+    public List<String> extractPermissions(String token) {
+        Claims claims = extractAllClaims(token);
+        List<?> permissions = claims.get("permissions", List.class);
+
+        if (permissions == null) return List.of();
+
+        return permissions.stream()
                 .map(Object::toString)
                 .toList();
     }
