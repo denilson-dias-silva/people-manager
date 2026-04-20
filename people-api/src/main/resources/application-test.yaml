@@ -1,26 +1,17 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:testdb
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL # Adicione o modo Postgres para compatibilidade
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
 
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
-      ddl-auto: create-drop
-    show-sql: false
+      ddl-auto: validate # O Flyway cria, o Hibernate apenas valida
     properties:
       hibernate:
-        format_sql: true
-
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+        dialect: org.hibernate.dialect.H2Dialect
 
   flyway:
-    enabled: false
-
-  security:
-    enabled: false
+    enabled: true
+    locations: classpath:db/migration    

@@ -42,7 +42,7 @@ CREATE TABLE refresh_tokens (
     token VARCHAR(255) NOT NULL,
     expiration TIMESTAMP NOT NULL,
     user_id BIGINT NOT NULL,
-    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES users(id)
+    CONSTRAINT fk_refresh_tokens_user FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 CREATE TABLE permissions (

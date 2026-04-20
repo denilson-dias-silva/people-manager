@@ -1,4 +1,4 @@
-package com.peoplemanager.peopleapi.integrated;
+package com.peoplemanager.peopleapi.integrated.repository;
 
 import com.peoplemanager.peopleapi.entity.RefreshToken;
 import com.peoplemanager.peopleapi.entity.User;

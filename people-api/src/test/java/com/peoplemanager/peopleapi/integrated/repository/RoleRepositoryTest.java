@@ -1,4 +1,4 @@
-package com.peoplemanager.peopleapi.integrated;
+package com.peoplemanager.peopleapi.integrated.repository;
 
 import com.peoplemanager.peopleapi.entity.Permission;
 import com.peoplemanager.peopleapi.entity.Role;
@@ -29,7 +29,7 @@ public class RoleRepositoryTest {
     void shouldSaveAndFindRoleByName() {
         // ARRANGE
         Role role = new Role();
-        role.setName("ROLE_ADMIN");
+        role.setName("ROLE_TESTE");
 
         repository.save(role);
 
@@ -38,11 +38,11 @@ public class RoleRepositoryTest {
         entityManager.clear();
 
         // ACT
-        boolean exists = repository.existsByName("ROLE_ADMIN");
-        boolean notExists = repository.existsByName("ROLE_USER");
+        boolean exists = repository.existsByName("ROLE_TESTE");
+        boolean notExists = repository.existsByName("ROLE_NO_EXIST");
 
         // ASSERT
-        assertTrue(exists, "A role ROLE_ADMIN deveria existir no banco");
+        assertTrue(exists, "A role ROLE_TESTE deveria existir no banco");
         assertFalse(notExists, "A role ROLE_USER não deveria existir");
     }
 

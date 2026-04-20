@@ -1,7 +1,6 @@
 package com.peoplemanager.peopleapi.dto;
 
 import lombok.*;
-
 import java.util.Set;
 
 @Builder

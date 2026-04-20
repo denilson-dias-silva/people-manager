@@ -1,4 +1,4 @@
-package com.peoplemanager.peopleapi.integrated;
+package com.peoplemanager.peopleapi.integrated.repository;
 
 import com.peoplemanager.peopleapi.entity.Person;
 import com.peoplemanager.peopleapi.repository.PersonRepository;
