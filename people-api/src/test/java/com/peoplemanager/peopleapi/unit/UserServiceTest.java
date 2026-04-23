@@ -9,10 +9,12 @@ import com.peoplemanager.peopleapi.mapper.UserMapper;
 import com.peoplemanager.peopleapi.repository.RoleRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import com.peoplemanager.peopleapi.service.UserService;
+import com.peoplemanager.peopleapi.util.TestUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.*;
@@ -45,20 +47,10 @@ class UserServiceTest {
     @Test
     void shouldCreateUserSuccessfully() {
         // Arrange
-        CreateUserDTO dto = new CreateUserDTO();
-        dto.setUsername("user1");
-        dto.setPassword("123");
-        dto.setRoleIds(Set.of(1L));
-
-        User user = new User();
-        user.setUsername("user1");
-
-        User saved = new User();
-        saved.setId(1L);
-        saved.setUsername("user1");
-
-        UserDTO response = new UserDTO();
-        response.setUsername("user1");
+        CreateUserDTO dto = TestUtil.ganerateCreateUserDTO("user1","123");
+        User user = TestUtil.ganerateUser(1L, "user1", "123");
+        User saved = TestUtil.ganerateUser(1L, "user1", "123");
+        UserDTO response = TestUtil.ganerateUserDTO(1L,"user1");
 
         when(repository.existsByUsername("user1")).thenReturn(false);
         when(mapper.toEntity(dto)).thenReturn(user);
@@ -81,9 +73,7 @@ class UserServiceTest {
     @Test
     void shouldThrowExceptionWhenUsernameAlreadyExists() {
         // Arrange
-        CreateUserDTO dto = new CreateUserDTO();
-        dto.setUsername("admin");
-
+        CreateUserDTO dto = TestUtil.ganerateCreateUserDTO("admin","123");
         when(repository.existsByUsername("admin")).thenReturn(true);
 
         // Act + Assert
@@ -101,17 +91,9 @@ class UserServiceTest {
         // Arrange
         Long id = 1L;
 
-        CreateUserDTO dto = new CreateUserDTO();
-        dto.setUsername("novo");
-        dto.setPassword("123");
-        dto.setRoleIds(Set.of(1L));
-
-        User existing = new User();
-        existing.setId(id);
-        existing.setUsername("antigo");
-
-        UserDTO response = new UserDTO();
-        response.setUsername("novo");
+        CreateUserDTO dto = TestUtil.ganerateCreateUserDTO("novo","123");
+        User existing = TestUtil.ganerateUser(id, "antigo", "123");
+        UserDTO response = TestUtil.ganerateUserDTO(id, "novo");
 
         when(repository.findById(id)).thenReturn(Optional.of(existing));
         when(repository.existsByUsername("novo")).thenReturn(false);
@@ -144,11 +126,8 @@ class UserServiceTest {
         // Arrange
         Long id = 1L;
 
-        User existing = new User();
-        existing.setUsername("user1");
-
-        CreateUserDTO dto = new CreateUserDTO();
-        dto.setUsername("admin");
+        User existing = TestUtil.ganerateUser(id, "user1", null);
+        CreateUserDTO dto = TestUtil.ganerateCreateUserDTO("admin",null);
 
         when(repository.findById(id)).thenReturn(Optional.of(existing));
         when(repository.existsByUsername("admin")).thenReturn(true);
@@ -201,12 +180,8 @@ class UserServiceTest {
     @Test
     void shouldReturnUserById() {
         // Arrange
-        User user = new User();
-        user.setId(1L);
-        user.setUsername("user1");
-
-        UserDTO dto = new UserDTO();
-        dto.setUsername("user1");
+        User user = TestUtil.ganerateUser(1L, "user1", null);
+        UserDTO dto = TestUtil.ganerateUserDTO(1L, "user1");
 
         when(repository.findById(1L)).thenReturn(Optional.of(user));
         when(mapper.toDTO(user)).thenReturn(dto);

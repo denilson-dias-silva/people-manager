@@ -31,94 +31,71 @@
 
     <dependencies>
 
+        <!-- WEB / API REST ************************************************************************** -->
+
         <!-- Criação de APIs REST (Spring MVC + Jackson) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Segurança (login, autenticação, autorização) -->
-        <!-- (você já usou para liberar endpoints, depois usaremos JWT aqui) -->
+        <!-- WebFlux (usado para WebClient - chamadas HTTP externas reativas) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+
+
+        <!-- SEGURANÇA ******************************************************************************* -->
+
+        <!-- Segurança (autenticação, autorização, filtros, JWT integration) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- Persistência com JPA + Hibernate -->
+
+        <!-- PERSISTÊNCIA **************************************************************************** -->
+
+        <!-- JPA + Hibernate (ORM para acesso ao banco de dados) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- Validação de dados (@Valid, @Email, @Pattern...) -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-validation</artifactId>
-        </dependency>
-
-        <!-- Driver do PostgreSQL -->
-        <!-- runtime = só necessário em execução, não em compilação -->
+        <!-- Driver PostgreSQL (usado em runtime) -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Versionamento de banco (migrations) -->
+        <!-- Flyway (controle de versionamento do banco de dados - migrations) -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
         </dependency>
 
-        <!-- Documentação automática da API (Swagger UI) -->
-        <dependency>
-            <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.6.0</version>
-        </dependency>
 
-        <!-- Lombok (reduz boilerplate: getters, setters, builder...) -->
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <optional>true</optional>
-        </dependency>
+        <!-- VALIDAÇÃO ******************************************************************************* -->
 
-        <!-- Hot reload (reinicia app automaticamente ao salvar) -->
+        <!-- Bean Validation (Jakarta Validation: @Valid, @Email, etc.) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-devtools</artifactId>
-            <scope>runtime</scope>
-            <optional>true</optional>
+            <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- Testes (JUnit, Mockito, etc) -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
 
-        <!-- MapStruct (geração automática de mapeamento DTO ↔ Entity) -->
-        <dependency>
-            <groupId>org.mapstruct</groupId>
-            <artifactId>mapstruct</artifactId>
-            <version>1.5.5.Final</version>
-        </dependency>
+        <!-- JWT ************************************************************************************* -->
 
-        <!-- WebFlux para WebClient -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webflux</artifactId>
-        </dependency>
-
-        <!-- JWT para geração e validação de token de autenticação-->
+        <!-- API principal para criação e leitura de tokens JWT -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
             <version>${jwt.version}</version>
         </dependency>
 
+        <!-- Implementação JWT (necessária em runtime) -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-impl</artifactId>
@@ -126,6 +103,7 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Integração JWT com Jackson (serialização/deserialização JSON) -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-jackson</artifactId>
@@ -133,21 +111,65 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Dependencias para tests-->
-        <!-- Junit + Mockito-->
+
+        <!-- UTILITÁRIOS / PRODUTIVIDADE ************************************************************* -->
+
+        <!-- Lombok (reduz boilerplate: getters, setters, builder, etc.) -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- MapStruct (mapeamento automático DTO ↔ Entity) -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>1.5.5.Final</version>
+        </dependency>
+
+        <!-- DevTools (hot reload durante desenvolvimento) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+
+        <!-- DOCUMENTAÇÃO **************************************************************************** -->
+
+        <!-- Swagger / OpenAPI (documentação automática da API) -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.6.0</version>
+        </dependency>
+
+
+        <!-- TESTES ********************************************************************************** -->
+
+        <!-- Starter de testes (JUnit, Mockito, AssertJ, MockMvc, etc.) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
 
+        <!-- Suporte a testes de segurança (MockMvc + Spring Security) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Mockito (mock manual - já incluso no starter, mas pode manter explícito) -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
         </dependency>
 
-        <!-- Dependencia para o banco H2 - teste integrado-->
-        <!-- escope teste, só existe nos testes -->
+        <!-- Banco H2 (banco em memória para testes de integração) -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

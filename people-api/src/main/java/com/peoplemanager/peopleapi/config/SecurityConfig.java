@@ -35,6 +35,7 @@ public class SecurityConfig {
 
                         // 🔓 Endpoints públicos
                         .requestMatchers(
+                                "/login",
                                 "/auth/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

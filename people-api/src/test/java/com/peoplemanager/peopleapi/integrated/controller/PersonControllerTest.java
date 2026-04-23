@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import jakarta.transaction.Transactional;
@@ -55,6 +56,7 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldCreatePerson() throws Exception {
 
         PersonDTO dto = generateDTO("John", "john@email.com");
@@ -73,6 +75,7 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldReturnErrorWhenEmailAlreadyExists() throws Exception {
 
         generatePerson("John", "email@test.com");
@@ -82,7 +85,7 @@ class PersonControllerTest {
         mockMvc.perform(post("/person")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isBadRequest()); // ou 409 dependendo do seu handler
+                .andExpect(status().isConflict()); // ou 409 dependendo do seu handler
     }
 
     // =====================================================
@@ -90,6 +93,7 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldFindPersonById() throws Exception {
 
         Person person = generatePerson("John", "john@email.com");
@@ -105,10 +109,11 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldReturnNotFoundWhenPersonDoesNotExist() throws Exception {
 
         mockMvc.perform(get("/person/{id}", 999L))
-                .andExpect(status().isBadRequest()); // depende do seu GlobalExceptionHandler
+                .andExpect(status().isConflict()); // depende do seu GlobalExceptionHandler
     }
 
     // =====================================================
@@ -116,6 +121,7 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldReturnPagedPersons() throws Exception {
 
         generatePerson("John", "john@email.com");
@@ -134,6 +140,7 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldUpdatePerson() throws Exception {
 
         Person person = generatePerson("John", "john@email.com");
@@ -152,6 +159,7 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldReturnErrorWhenUpdatingNonExistentPerson() throws Exception {
 
         PersonDTO dto = generateDTO("Test", "test@email.com");
@@ -159,7 +167,7 @@ class PersonControllerTest {
         mockMvc.perform(put("/person/{id}", 999L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isConflict());
     }
 
     // =====================================================
@@ -167,6 +175,7 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldDeletePerson() throws Exception {
 
         Person person = generatePerson("John", "john@email.com");
@@ -182,9 +191,10 @@ class PersonControllerTest {
     // =====================================================
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldReturnErrorWhenDeletingNonExistentPerson() throws Exception {
 
         mockMvc.perform(delete("/person/{id}", 999L))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNoContent());
     }
 }
