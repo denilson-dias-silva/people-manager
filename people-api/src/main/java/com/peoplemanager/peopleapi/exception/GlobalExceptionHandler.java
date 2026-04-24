@@ -42,6 +42,16 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
+    // 🟡 Regra de negócio
+    @ExceptionHandler(ResourceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiError handleBusiness(ResourceNotFoundException ex, HttpServletRequest request) {
+
+        log.warn("Not Found exception: {} {} -> {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+
+        return buildError(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
     // 🔴 Validação de parâmetros (query/path)
     @ExceptionHandler(ConstraintViolationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -56,6 +66,15 @@ public class GlobalExceptionHandler {
         log.warn("Constraint violation: {} {} -> {}", request.getMethod(), request.getRequestURI(), message);
 
         return buildError(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    @ExceptionHandler(RefreshTokenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN) // Aqui definimos o 403
+    public ApiError handleRefreshToken(RefreshTokenException ex, HttpServletRequest request) {
+
+        log.warn("Refresh Token error: {} {} -> {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+
+        return buildError(HttpStatus.FORBIDDEN, ex.getMessage(), request);
     }
 
     // 🔐 Erros de autenticação

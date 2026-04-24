@@ -3,6 +3,7 @@ package com.peoplemanager.peopleapi.unit;
 import com.peoplemanager.peopleapi.dto.PersonDTO;
 import com.peoplemanager.peopleapi.entity.Person;
 import com.peoplemanager.peopleapi.exception.BusinessException;
+import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.mapper.PersonMapper;
 import com.peoplemanager.peopleapi.repository.PersonRepository;
 import com.peoplemanager.peopleapi.service.PersonService;
@@ -268,7 +269,7 @@ public class PersonServiceTest {
         when(repository.findById(id)).thenReturn(Optional.empty());
 
         // Act & Assert
-        BusinessException ex = assertThrows(BusinessException.class, () -> service.findById(id));
+        ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class, () -> service.findById(id));
         assertEquals("Person not found", ex.getMessage());
     }
 	

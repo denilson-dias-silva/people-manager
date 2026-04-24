@@ -5,6 +5,7 @@ import com.peoplemanager.peopleapi.dto.UserDTO;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.exception.BusinessException;
+import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.mapper.UserMapper;
 import com.peoplemanager.peopleapi.repository.RoleRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
@@ -199,6 +200,6 @@ class UserServiceTest {
         when(repository.findById(any())).thenReturn(Optional.empty());
 
         // Act + Assert
-        assertThrows(BusinessException.class, () -> service.findById(1L));
+        assertThrows(ResourceNotFoundException.class, () -> service.findById(1L));
     }
 }

@@ -3,6 +3,7 @@ package com.peoplemanager.peopleapi.service;
 import com.peoplemanager.peopleapi.dto.PersonDTO;
 import com.peoplemanager.peopleapi.entity.Person;
 import com.peoplemanager.peopleapi.exception.BusinessException;
+import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.mapper.PersonMapper;
 import com.peoplemanager.peopleapi.repository.PersonRepository;
 import org.springframework.data.domain.Page;
@@ -29,7 +30,7 @@ public class PersonService {
 
     // 🔍 Buscar por ID
     public PersonDTO findById(Long id) {
-        Person person = repository.findById(id).orElseThrow(() -> new BusinessException("Person not found"));
+        Person person = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Person not found"));
 
         return mapper.toDTO(person);
     }

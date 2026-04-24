@@ -3,6 +3,7 @@ package com.peoplemanager.peopleapi.unit;
 import com.peoplemanager.peopleapi.dto.RoleDTO;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.exception.BusinessException;
+import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.mapper.RoleMapper;
 import com.peoplemanager.peopleapi.repository.RoleRepository;
 import com.peoplemanager.peopleapi.service.RoleService;
@@ -145,7 +146,7 @@ public class RoleServiceTest {
     void shouldThrowExceptionWhenRoleNotFoundOnFindById() {
         when(repository.findById(1L)).thenReturn(Optional.empty());
 
-        BusinessException ex = assertThrows(BusinessException.class, () -> service.findById(1L));
+        ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class, () -> service.findById(1L));
         assertEquals("Role not found", ex.getMessage());
     }
 
@@ -164,7 +165,7 @@ public class RoleServiceTest {
     void shouldThrowExceptionWhenRoleNotFoundOnUpdate() {
         when(repository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(BusinessException.class, () -> service.update(1L, new RoleDTO()));
+        assertThrows(ResourceNotFoundException.class, () -> service.update(1L, new RoleDTO()));
     }
 
     @Test

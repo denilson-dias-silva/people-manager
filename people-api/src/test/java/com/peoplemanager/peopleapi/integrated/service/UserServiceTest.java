@@ -4,6 +4,7 @@ import com.peoplemanager.peopleapi.dto.CreateUserDTO;
 import com.peoplemanager.peopleapi.dto.UserDTO;
 import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.exception.BusinessException;
+import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import com.peoplemanager.peopleapi.service.UserService;
 import jakarta.persistence.EntityManager;
@@ -98,7 +99,7 @@ public class UserServiceTest {
 	@Test
 	void shouldThrowExceptionWhenUserNotFound() {
 		// ACT & ASSERT
-		assertThrows(BusinessException.class, () -> userService.findById(999L));
+		assertThrows(ResourceNotFoundException.class, () -> userService.findById(999L));
 	}
 
 	@Test

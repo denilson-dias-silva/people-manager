@@ -3,6 +3,7 @@ package com.peoplemanager.peopleapi.service;
 import com.peoplemanager.peopleapi.dto.RoleDTO;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.exception.BusinessException;
+import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.mapper.RoleMapper;
 import com.peoplemanager.peopleapi.repository.RoleRepository;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,7 @@ public class RoleService {
     }
 
     public RoleDTO findById(Long id){
-        Role role = repository.findById(id).orElseThrow(() -> new BusinessException("Role not found"));
+        Role role = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Role not found"));
         return mapper.toDTO(role);
     }
 
@@ -42,7 +43,7 @@ public class RoleService {
 
     public RoleDTO update(Long id, RoleDTO dto) {
 
-        Role role = repository.findById(id).orElseThrow(() -> new BusinessException("Role not found"));
+        Role role = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Role not found"));
 
         if (!role.getName().equals(dto.getName()) && repository.existsByName(dto.getName())) {
             throw new BusinessException("Role already exists");

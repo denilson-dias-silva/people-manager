@@ -18,6 +18,7 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.peoplemanager.peopleapi.util.TestUtil;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -36,19 +37,12 @@ class PersonControllerTest {
 
     // 🔹 Helper
     private Person generatePerson(String name, String email) {
-        Person person = new Person();
-        person.setName(name);
-        person.setEmail(email);
-        person.setPhone("11999999999");
-        person.setCreatedAt(LocalDateTime.now());
+        Person person = TestUtil.ganeratePerson(null, name, email); // ID será gerado pelo banco
         return repository.save(person);
     }
 
     private PersonDTO generateDTO(String name, String email) {
-        PersonDTO dto = new PersonDTO();
-        dto.setName(name);
-        dto.setEmail(email);
-        return dto;
+        return TestUtil.ganeratePersonDTO(name, email);
     }
 
     // =====================================================
@@ -113,7 +107,7 @@ class PersonControllerTest {
     void shouldReturnNotFoundWhenPersonDoesNotExist() throws Exception {
 
         mockMvc.perform(get("/person/{id}", 999L))
-                .andExpect(status().isConflict()); // depende do seu GlobalExceptionHandler
+                .andExpect(status().isNotFound()); // depende do seu GlobalExceptionHandler
     }
 
     // =====================================================

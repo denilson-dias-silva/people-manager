@@ -1,5 +1,6 @@
 package com.peoplemanager.peopleapi.service;
 
+import com.peoplemanager.peopleapi.exception.RefreshTokenException;
 import org.springframework.transaction.annotation.Transactional;
 import com.peoplemanager.peopleapi.entity.RefreshToken;
 import com.peoplemanager.peopleapi.entity.User;
@@ -41,11 +42,11 @@ public class RefreshTokenService {
     }
 
     public RefreshToken validate(String token) {
-        RefreshToken refreshToken = refreshRepository.findByToken(token).orElseThrow(() -> new RuntimeException("Token inválido"));
+        RefreshToken refreshToken = refreshRepository.findByToken(token).orElseThrow(() -> new RefreshTokenException("Token inválido"));
 
         if (refreshToken.getExpiration().before(new Date())) {
             refreshRepository.delete(refreshToken);
-            throw new RuntimeException("Token expirado");
+            throw new RefreshTokenException("Token expirado");
         }
 
         return refreshToken;

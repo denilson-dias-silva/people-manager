@@ -3,6 +3,7 @@ package com.peoplemanager.peopleapi.integrated.service;
 import com.peoplemanager.peopleapi.dto.PersonDTO;
 import com.peoplemanager.peopleapi.entity.Person;
 import com.peoplemanager.peopleapi.exception.BusinessException;
+import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.repository.PersonRepository;
 import com.peoplemanager.peopleapi.service.PersonService;
 import jakarta.transaction.Transactional;
@@ -71,7 +72,7 @@ public class PersonServiceTest {
 
 	@Test
 	void shouldThrowExceptionWhenPersonNotFound() {
-		assertThrows(BusinessException.class, () -> {
+		assertThrows(ResourceNotFoundException.class, () -> {
 			service.findById(999L);
 		});
 	}

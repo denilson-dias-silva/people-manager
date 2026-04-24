@@ -3,9 +3,11 @@ package com.peoplemanager.peopleapi.integrated.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peoplemanager.peopleapi.dto.LoginRequestDTO;
 import com.peoplemanager.peopleapi.dto.RefreshTokenRequestDTO;
-import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
+import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
+import com.peoplemanager.peopleapi.service.JwtService;
+import com.peoplemanager.peopleapi.service.RefreshTokenService;
 import com.peoplemanager.peopleapi.util.TestUtil;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
@@ -13,9 +15,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -36,6 +45,21 @@ class AuthControllerTest {
     private UserRepository userRepository;
 
     @Autowired
+    private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private UserDetailsService userDetailsService;
+
+    @Autowired
+    private RefreshTokenService refreshTokenService;
+
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     //Login
@@ -44,7 +68,7 @@ class AuthControllerTest {
         User user = TestUtil.ganerateUser(1L, "john", passwordEncoder.encode("123"));
         userRepository.save(user);
 
-        LoginRequestDTO dto = generateLoginRequestDTO("john", "123");
+        LoginRequestDTO dto = TestUtil.ganerateLoginRequestDTO("john","123");
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -54,53 +78,99 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.refreshToken").exists());
     }
 
-    //@Test
-    //@WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
-    void shouldReturn401WhenPasswordIsIncorrect()  throws Exception {
+    @Test
+    void shouldReturn401WhenPasswordIsIncorrect() throws Exception {
+        // 1. Prepara o usuário com a senha correta "123"
+        User user = TestUtil.ganerateUser(1L, "john", passwordEncoder.encode("123"));
+        userRepository.save(user);
 
+        // 2. Tenta logar com "senha_errada"
+        LoginRequestDTO dto = TestUtil.ganerateLoginRequestDTO("john", "senha-errada");
+
+        // 3. Valida se o status retornado é 401 (Unauthorized)
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isUnauthorized()); // 👈 Valida o 401
     }
 
-    //@Test
+    @Test
     //@WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
-    void shouldReturn404WhenUserDoesNotExist()  throws Exception {
+    void shouldReturn401WhenUserDoesNotExist()  throws Exception {
+        // 1. Prepara o usuário com a senha correta "123"
+        User user = TestUtil.ganerateUser(1L, "john", passwordEncoder.encode("123"));
+        userRepository.save(user);
 
+        // 2. Tenta logar com "senha_errada"
+        LoginRequestDTO dto = TestUtil.ganerateLoginRequestDTO("john1", "123");
+
+        // 3. Valida se o status retornado é 401 (Unauthorized)
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isUnauthorized()); // 👈 Valida o 401
     }
 
 
     //refresh
-    //@Test
-    //@WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
-    void shouldGenerateNewAccessTokenWhenRefreshTokenIsValid()  throws Exception {
+    @Test
+    void shouldGenerateNewAccessTokenWhenRefreshTokenIsValid() throws Exception {
+        // 1. Setup - Usando a senha limpa se o TestUtil já faz o encode internamente
+        User user = TestUtil.ganerateUser(1L, "john", passwordEncoder.encode("123"));
+        userRepository.save(user);
 
+        // 2. Geração do cenário
+        UserDetails userDetails = userDetailsService.loadUserByUsername("john");
+        String oldAccessToken = jwtService.generateToken(userDetails);
+        String refreshToken = refreshTokenService.create("john").getToken();
+
+        RefreshTokenRequestDTO dtoRefresh = TestUtil.ganerateRefreshTokenRequestDTO(refreshToken);
+
+        // 3. Execução e Validação
+        mockMvc.perform(post("/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoRefresh)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").exists()) // Valida que o token existe
+                .andExpect(jsonPath("$.accessToken", is(not(oldAccessToken)))); // Valida que o NOVO token é diferente do ANTIGO
     }
 
-    //@Test
-    //@WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
+    @Test
     void shouldReturn403WhenRefreshTokenIsExpiredOrInvalid()  throws Exception {
+        RefreshTokenRequestDTO dtoRefresh = TestUtil.ganerateRefreshTokenRequestDTO("token_invalido");
 
+        // 3. Execução e Validação
+        mockMvc.perform(post("/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoRefresh)))
+                .andExpect(status().isForbidden());
     }
 
     //logout
-    //@Test
-    //@WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
-    void shouldDeleteRefreshTokenAndReturnOk()  throws Exception {
+    @Test
+    void shouldDeleteRefreshTokenAndReturnOk() throws Exception {
+        // 1. Setup - Criando cenário real
+        // Deixamos o ID por conta do banco e passamos a senha para o encoder
+        User user = TestUtil.ganerateUser(null, "john", passwordEncoder.encode("123"));
+        userRepository.save(user);
 
+        // Criamos o refresh token para o usuário
+        String refreshTokenStr = refreshTokenService.create("john").getToken();
+
+        // Verificamos se ele REALMENTE existe antes de começar
+        assertTrue(refreshTokenRepository.findByToken(refreshTokenStr).isPresent());
+
+        RefreshTokenRequestDTO dto = TestUtil.ganerateRefreshTokenRequestDTO(refreshTokenStr);
+
+        // 2. Execução
+        mockMvc.perform(post("/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+
+        // 3. A "Morte Súbita" (A validação mais importante)
+        // O teste só é completo se garantirmos que o token sumiu do mapa
+        boolean aindaExiste = refreshTokenRepository.findByToken(refreshTokenStr).isPresent();
+        assertFalse(aindaExiste, "O Refresh Token deveria ter sido removido do banco de dados");
     }
-
-    private LoginRequestDTO generateLoginRequestDTO(String name, String pass){
-        LoginRequestDTO dto = new LoginRequestDTO();
-        dto.setUsername(name);
-        dto.setPassword(pass);
-        return dto;
-    }
-
-    private RefreshTokenRequestDTO generateRefreshTokenRequestDTO(String token){
-        RefreshTokenRequestDTO dto = new RefreshTokenRequestDTO();
-        dto.setRefreshToken(token);
-        return dto;
-    }
-
-
-
-
 }

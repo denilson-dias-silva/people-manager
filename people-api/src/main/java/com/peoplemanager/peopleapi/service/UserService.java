@@ -5,6 +5,7 @@ import com.peoplemanager.peopleapi.dto.UserDTO;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.exception.BusinessException;
+import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.mapper.UserMapper;
 import com.peoplemanager.peopleapi.repository.RoleRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
@@ -83,7 +84,7 @@ public class UserService {
     }
 
     public UserDTO findById(Long id) {
-        User user = repository.findById(id).orElseThrow(() -> new BusinessException("User not found"));
+        User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         log.info("Usuário {} localizao.", user.getUsername());
         return mapper.toDTO(user);
