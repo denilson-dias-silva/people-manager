@@ -109,8 +109,18 @@ public class TestUtil {
         return role;
     }
 
-    public static Permission ganeratePermission(String permName){
+    public static Role ganerateRole(Long id, String roleName, Permission permission){
+        Role role = new Role();
+        role.setId(id);
+        role.setName(roleName);
+        role.setPermissions(Set.of(permission));
+
+        return role;
+    }
+
+    public static Permission ganeratePermission(Long id, String permName){
         Permission perm = new Permission();
+        perm.setId(id);
         perm.setName(permName);
         
         return perm;

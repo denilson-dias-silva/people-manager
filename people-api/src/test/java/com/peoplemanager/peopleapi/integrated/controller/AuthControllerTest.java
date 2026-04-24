@@ -3,6 +3,8 @@ package com.peoplemanager.peopleapi.integrated.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peoplemanager.peopleapi.dto.LoginRequestDTO;
 import com.peoplemanager.peopleapi.dto.RefreshTokenRequestDTO;
+import com.peoplemanager.peopleapi.entity.Permission;
+import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
@@ -21,6 +23,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.HashSet;
+import java.util.Set;
+
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -172,5 +178,27 @@ class AuthControllerTest {
         // O teste só é completo se garantirmos que o token sumiu do mapa
         boolean aindaExiste = refreshTokenRepository.findByToken(refreshTokenStr).isPresent();
         assertFalse(aindaExiste, "O Refresh Token deveria ter sido removido do banco de dados");
+    }
+
+    @Test
+    void shouldAccessProtectedEndpointWithValidToken() throws Exception {
+        Permission readPermission = TestUtil.ganeratePermission(null,"READ_PERSON");
+        Role role = TestUtil.ganerateRole(1L, "ROLE_ADMIN", readPermission);
+        User user = TestUtil.ganerateUser(null, "john", passwordEncoder.encode("123"), role);
+        userRepository.save(user);
+
+        // 4. Gera o token e chama o endpoint
+        UserDetails userDetails = userDetailsService.loadUserByUsername("john");
+        String token = jwtService.generateToken(userDetails);
+
+        mockMvc.perform(get("/person")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldReturn403WhenAccessingProtectedEndpointWithoutToken() throws Exception {
+        mockMvc.perform(get("/person"))
+                .andExpect(status().isForbidden());
     }
 }
