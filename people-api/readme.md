@@ -1,6 +1,14 @@
 # Nota: sempre iniciar o docker antes do mcv install
 
+# Iniciar o git tea
+gitea-on 
+http://localhost:3000/
+user denilson
+pass 251203
+
+
 # Iniciar o docker:
+na pasta do projeto: /mnt/arquivos_2/Projetos/Projetos Ativos/Java/workspace-git/prw-people-manager-2026/docker
 docker compose up -d
 
 # Parar doker:
@@ -45,3 +53,11 @@ POST /users
 	"password": "123456",
 	"roleIds": [1]
 }
+
+## -------------------------------------------------------------------------
+
+# Front
+http://localhost:5173/
+
+# Executar 
+npm run dev

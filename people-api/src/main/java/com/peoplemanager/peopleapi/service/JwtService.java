@@ -23,10 +23,16 @@ public class JwtService {
         this.properties = properties;
     }
 
-    // 🔐 GERA TOKEN
     public String generateToken(UserDetails userDetails) {
+        return this.generateToken(userDetails, null);
+    }
+
+    // 🔐 GERA TOKEN
+    public String generateToken(UserDetails userDetails, String machineId) {
 
         Map<String, Object> claims = new HashMap<>();
+
+        //claims.put("machineId", machineId); // Identificador da máquina/browser
 
         claims.put("roles", userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)

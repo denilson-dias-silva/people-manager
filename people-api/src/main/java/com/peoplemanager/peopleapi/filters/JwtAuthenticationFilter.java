@@ -48,20 +48,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 List<String> permissions = jwtService.extractPermissions(token);
 
                 // 🔥 Junta tudo (roles + permissions)
-                List<SimpleGrantedAuthority> authorities = Stream.concat(
-                                roles.stream(),
-                                permissions.stream()
-                        )
+                List<SimpleGrantedAuthority> authorities = Stream.concat(roles.stream(), permissions.stream())
                         .map(SimpleGrantedAuthority::new)
                         .toList();
 
                 // 🔥 Cria autenticação
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                username,
-                                null,
-                                authorities
-                        );
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(username, null, authorities);
 
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 // 🔥 Define usuário como autenticado
@@ -71,6 +63,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } catch (Exception ex) {
             // Token inválido → não autentica (segue fluxo)
             log.warn("Erro ao validar JWT", ex);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
         }
 
         filterChain.doFilter(request, response);

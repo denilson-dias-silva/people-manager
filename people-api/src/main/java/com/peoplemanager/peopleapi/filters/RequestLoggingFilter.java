@@ -29,17 +29,9 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(request, response);
         } finally {
-
             long duration = System.currentTimeMillis() - startTime;
-
             int status = response.getStatus();
-
-            log.info("[RESPONSE] {} {} -> {} ({} ms)",
-                    method,
-                    uri,
-                    status,
-                    duration
-            );
+            log.info("[RESPONSE] {} {} -> {} ({} ms)", method, uri, status, duration);
         }
     }
 }

@@ -1,0 +1,207 @@
+# 📘 Frontend – People Manager
+
+Este projeto é o frontend da aplicação **People Manager**, desenvolvido com **React + Vite**, consumindo uma API REST em Spring Boot com autenticação JWT.
+
+---
+
+# 🧱 Arquitetura do Projeto
+
+O projeto segue uma estrutura modular inspirada em boas práticas de frontend moderno, com separação clara de responsabilidades.
+
+```plaintext
+src/
+├── api/          # Configuração de comunicação HTTP (Axios)
+├── assets/       # Arquivos estáticos (imagens, ícones, etc.)
+├── components/   # Componentes reutilizáveis (botões, inputs, etc.)
+├── pages/        # Páginas da aplicação (Login, Dashboard, etc.)
+├── routes/       # Configuração de rotas
+├── services/     # Regras de negócio (ex: autenticação)
+├── hooks/        # Hooks customizados
+├── context/      # Gerenciamento de estado global
+└── utils/        # Funções utilitárias
+```
+
+---
+
+# 🌐 Comunicação com API
+
+## 📁 `src/api/api.js`
+
+Responsável por criar uma instância centralizada do Axios.
+
+### Função:
+
+* Definir a URL base da API
+* Centralizar configurações HTTP
+
+```javascript
+const api = axios.create({
+  baseURL: "http://localhost:8080",
+});
+```
+
+### Benefício:
+
+Evita repetição de URL e facilita manutenção.
+
+---
+
+## 📁 `src/api/interceptor.js`
+
+Responsável por interceptar requisições HTTP e adicionar o token JWT automaticamente.
+
+### Função:
+
+* Injetar o header `Authorization` em todas as requisições
+* Garantir autenticação automática
+
+```javascript
+config.headers.Authorization = `Bearer ${token}`;
+```
+
+### Analogia:
+
+Equivalente ao `JwtAuthenticationFilter` no backend.
+
+---
+
+# 🔐 Autenticação
+
+## 📁 `src/services/authService.js`
+
+Camada responsável por gerenciar os tokens no frontend.
+
+### Funções principais:
+
+* Salvar token (`setToken`)
+* Recuperar token (`getToken`)
+* Remover token (`removeToken`)
+
+### Exemplo:
+
+```javascript
+localStorage.setItem("access_token", token);
+```
+
+### Benefício:
+
+Evita uso direto do `localStorage` espalhado pelo código.
+
+---
+
+# 📄 Páginas
+
+## 📁 `src/pages/Login.jsx`
+
+Responsável pela interface de login.
+
+### Função:
+
+* Capturar dados do usuário
+* Disparar requisição de autenticação
+* Renderizar formulário
+
+### Responsabilidades:
+
+* UI + interação
+
+---
+
+# 🔀 Rotas
+
+## 📁 `src/routes/AppRoutes.jsx`
+
+Gerencia a navegação da aplicação.
+
+### Função:
+
+Mapear URLs para páginas:
+
+```plaintext
+/ → Login
+```
+
+### Ferramenta:
+
+React Router
+
+---
+
+# 🚀 Inicialização da Aplicação
+
+## 📁 `src/App.jsx`
+
+Componente raiz da aplicação.
+
+### Função:
+
+* Inicializar rotas
+* Estruturar o app
+
+```jsx
+function App() {
+  return <AppRoutes />;
+}
+```
+
+---
+
+# 🧠 Conceitos Aplicados
+
+Este projeto aplica conceitos modernos de desenvolvimento frontend:
+
+* Separação de responsabilidades
+* Arquitetura modular
+* Centralização de configuração HTTP
+* Interceptors para autenticação
+* Estrutura escalável
+* Preparação para gerenciamento de estado global
+
+---
+
+# 🔐 Fluxo de Autenticação (Planejado)
+
+1. Usuário envia login (`username` + `password`)
+2. API retorna:
+
+   * `accessToken`
+   * `refreshToken`
+3. Tokens são armazenados no frontend
+4. Interceptor adiciona token automaticamente nas requisições
+5. Rotas protegidas validam autenticação
+
+---
+
+# 📦 Tecnologias Utilizadas
+
+* React
+* Vite
+* Axios
+* React Router
+
+---
+
+# 🚀 Próximos Passos
+
+* Implementar login real com API
+* Armazenamento de tokens
+* Proteção de rotas
+* Refresh automático de token
+* CRUD de usuários
+* Controle de acesso por roles
+
+---
+
+# 📌 Observações
+
+Este projeto foi estruturado com foco em:
+
+✔ Escalabilidade
+✔ Manutenibilidade
+✔ Boas práticas de mercado
+
+---
+
+# 👨‍💻 Autor
+
+Projeto desenvolvido como parte de estudo avançado de arquitetura fullstack (Java + React).
