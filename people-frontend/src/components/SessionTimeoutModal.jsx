@@ -4,7 +4,12 @@ function SessionTimeoutModal({ onContinue }) {
       <div style={styles.modal}>
         <h2>Sessão expirando</h2>
         <p>Sua sessão será encerrada por inatividade.</p>
-        <button onClick={onContinue}>Continuar sessão</button>
+        <button 
+          className="btn btn-primary"
+          onClick={onContinue}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" /> Continuar sessão
+        </button>
       </div>
     </div>
   );

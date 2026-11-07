@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from "react";
-import { IDLE_TIMEOUT } from "../constants/appConstants";
+import { LOGOUT_TIMEOUT } from "../constants/appConstants";
 
-const useIdleTimeout = (onIdle, timeout = IDLE_TIMEOUT, enabled = true) => {
+const useIdleTimeout = (onIdle, timeout = LOGOUT_TIMEOUT, enabled = true) => {
   const timerRef = useRef(null);
   const onIdleRef = useRef(onIdle);
 

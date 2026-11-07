@@ -1,15 +1,24 @@
+import { useEffect } from "react";
+import { initialize, teardown } from "admin-lte";
 import Header from "./Header";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 
 function Layout({ children }) {
+  useEffect(() => {
+    initialize();
+    return teardown;
+  }, []);
+
   return (
-    <div className="d-flex flex-column">
+    <div className="app-wrapper">
       <Header />
       <Navbar />
-      
-      <main className="flex-grow-1 bg-light" style={{ minHeight: "79vh", marginTop: "10px"}}>
-        {children}
+
+      <main id="main" className="app-main">
+        <div className="app-content">
+          <div className="container-fluid py-3">{children}</div>
+        </div>
       </main>
 
       <Footer />

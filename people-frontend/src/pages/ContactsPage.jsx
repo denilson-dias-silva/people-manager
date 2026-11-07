@@ -53,7 +53,7 @@ function ContactsPage() {
             </>
           ) : (
             <>
-              <i className="bi bi-arrow-repeat"></i> Atualizar Contatos
+              <i className="bi bi-arrow-repeat" aria-hidden="true" /> Atualizar Contatos
             </>
           )}
         </button>

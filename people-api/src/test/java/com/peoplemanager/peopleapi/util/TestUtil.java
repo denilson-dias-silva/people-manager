@@ -1,10 +1,12 @@
 package com.peoplemanager.peopleapi.util;
 
-import com.peoplemanager.peopleapi.dto.*;
+import com.peoplemanager.peopleapi.dto.contacts.PersonDTO;
+import com.peoplemanager.peopleapi.dto.login.LoginRequestDTO;
+import com.peoplemanager.peopleapi.dto.token.RefreshTokenRequestDTO;
+import com.peoplemanager.peopleapi.dto.user.CreateUserDTO;
+import com.peoplemanager.peopleapi.dto.user.RoleDTO;
+import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.entity.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -58,6 +60,8 @@ public class TestUtil {
         CreateUserDTO dto = new CreateUserDTO();
         dto.setUsername(name);
         dto.setPassword(pass);
+        dto.setName(name);
+        dto.setEmail(name + "@example.com");
         dto.setRoleIds(Set.of(1L));
         
         return dto;
@@ -87,6 +91,8 @@ public class TestUtil {
         user.setId(id);
         user.setUsername(name);
         user.setPassword(encodedPass);
+        user.setName(name);
+        user.setEmail(name + "@example.com");
         user.setEnabled(true);
         user.setRoles(Set.of(role));
         

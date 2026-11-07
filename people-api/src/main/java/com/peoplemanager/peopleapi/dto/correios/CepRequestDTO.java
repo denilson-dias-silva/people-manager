@@ -1,4 +1,4 @@
-package com.peoplemanager.peopleapi.dto;
+package com.peoplemanager.peopleapi.dto.correios;
 
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;

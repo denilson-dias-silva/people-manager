@@ -1,6 +1,6 @@
 package com.peoplemanager.peopleapi.unit;
 
-import com.peoplemanager.peopleapi.dto.RoleDTO;
+import com.peoplemanager.peopleapi.dto.user.RoleDTO;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.exception.BusinessException;
 import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;

@@ -1,7 +1,7 @@
 package com.peoplemanager.peopleapi.integrated.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.peoplemanager.peopleapi.dto.RoleDTO;
+import com.peoplemanager.peopleapi.dto.user.RoleDTO;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.repository.RoleRepository;
 import com.peoplemanager.peopleapi.util.TestUtil;

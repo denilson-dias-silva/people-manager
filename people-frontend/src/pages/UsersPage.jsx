@@ -4,12 +4,14 @@ import { getUsers } from "../services/userService";
 function UsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     getUsers()
       .then(setUsers)
       .catch((error) => {
         console.error("Erro ao carregar usuários:", error);
+        setError("Não foi possível carregar os usuários.");
       })
       .finally(() => setLoading(false));
   }, []);
@@ -27,6 +29,10 @@ function UsersPage() {
           <div className="spinner-border text-primary" role="status">
             <span className="visually-hidden">Carregando usuarios...</span>
           </div>
+        </div>
+      ) : error ? (
+        <div className="alert alert-danger" role="alert">
+          {error}
         </div>
       ) : (
         <div className="card shadow-sm border-0">

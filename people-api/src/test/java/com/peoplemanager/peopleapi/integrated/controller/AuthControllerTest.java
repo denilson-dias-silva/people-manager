@@ -1,8 +1,7 @@
 package com.peoplemanager.peopleapi.integrated.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.peoplemanager.peopleapi.dto.LoginRequestDTO;
-import com.peoplemanager.peopleapi.dto.RefreshTokenRequestDTO;
+import com.peoplemanager.peopleapi.dto.login.LoginRequestDTO;
 import com.peoplemanager.peopleapi.entity.Permission;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
@@ -12,6 +11,7 @@ import com.peoplemanager.peopleapi.service.JwtService;
 import com.peoplemanager.peopleapi.service.RefreshTokenService;
 import com.peoplemanager.peopleapi.util.TestUtil;
 import jakarta.transaction.Transactional;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -24,14 +24,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -71,7 +69,7 @@ class AuthControllerTest {
     //Login
     @Test
     void shouldAuthenticateUserAndReturnTokensWhenCredentialsAreValid() throws Exception {
-        User user = TestUtil.ganerateUser(1L, "john", passwordEncoder.encode("123"));
+        User user = TestUtil.ganerateUser(null, "john", passwordEncoder.encode("123"));
         userRepository.save(user);
 
         LoginRequestDTO dto = TestUtil.ganerateLoginRequestDTO("john","123");
@@ -81,13 +79,20 @@ class AuthControllerTest {
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").exists())
-                .andExpect(jsonPath("$.refreshToken").exists());
+                .andExpect(jsonPath("$.refreshToken").doesNotExist())
+                .andExpect(header().string("Set-Cookie",
+                        org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.containsString("refresh_token="),
+                                org.hamcrest.Matchers.containsString("HttpOnly"),
+                                org.hamcrest.Matchers.containsString("SameSite=Lax"),
+                                org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Max-Age"))
+                        )));
     }
 
     @Test
     void shouldReturn401WhenPasswordIsIncorrect() throws Exception {
         // 1. Prepara o usuário com a senha correta "123"
-        User user = TestUtil.ganerateUser(1L, "john", passwordEncoder.encode("123"));
+        User user = TestUtil.ganerateUser(null, "john", passwordEncoder.encode("123"));
         userRepository.save(user);
 
         // 2. Tenta logar com "senha_errada"
@@ -104,7 +109,7 @@ class AuthControllerTest {
     //@WithMockUser(username = "admin", authorities = {"READ_PERSON", "CREATE_PERSON", "UPDATE_PERSON", "DELETE_PERSON"})
     void shouldReturn401WhenUserDoesNotExist()  throws Exception {
         // 1. Prepara o usuário com a senha correta "123"
-        User user = TestUtil.ganerateUser(1L, "john", passwordEncoder.encode("123"));
+        User user = TestUtil.ganerateUser(null, "john", passwordEncoder.encode("123"));
         userRepository.save(user);
 
         // 2. Tenta logar com "senha_errada"
@@ -121,34 +126,32 @@ class AuthControllerTest {
     //refresh
     @Test
     void shouldGenerateNewAccessTokenWhenRefreshTokenIsValid() throws Exception {
-        // 1. Setup - Usando a senha limpa se o TestUtil já faz o encode internamente
-        User user = TestUtil.ganerateUser(1L, "john", passwordEncoder.encode("123"));
+        Permission readPermission = TestUtil.ganeratePermission(null, "READ_USER");
+        Role role = TestUtil.ganerateRole(null, "ROLE_ADMIN", readPermission);
+        User user = TestUtil.ganerateUser(null, "john", passwordEncoder.encode("123"), role);
         userRepository.save(user);
 
-        // 2. Geração do cenário
-        UserDetails userDetails = userDetailsService.loadUserByUsername("john");
-        String oldAccessToken = jwtService.generateToken(userDetails);
         String refreshToken = refreshTokenService.create("john").getToken();
 
-        RefreshTokenRequestDTO dtoRefresh = TestUtil.ganerateRefreshTokenRequestDTO(refreshToken);
-
-        // 3. Execução e Validação
         mockMvc.perform(post("/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dtoRefresh)))
+                        .cookie(new Cookie("refresh_token", refreshToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").exists()) // Valida que o token existe
-                .andExpect(jsonPath("$.accessToken", is(not(oldAccessToken)))); // Valida que o NOVO token é diferente do ANTIGO
+                .andExpect(jsonPath("$.accessToken").exists())
+                .andExpect(jsonPath("$.user.username", is("john")))
+                .andExpect(result -> {
+                    String accessToken = objectMapper.readTree(result.getResponse().getContentAsString())
+                            .get("accessToken").asText();
+                    org.junit.jupiter.api.Assertions.assertTrue(
+                            jwtService.extractPermissions(accessToken).contains("READ_USER")
+                    );
+                });
     }
 
     @Test
     void shouldReturn403WhenRefreshTokenIsExpiredOrInvalid()  throws Exception {
-        RefreshTokenRequestDTO dtoRefresh = TestUtil.ganerateRefreshTokenRequestDTO("token_invalido");
-
         // 3. Execução e Validação
         mockMvc.perform(post("/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dtoRefresh)))
+                        .cookie(new Cookie("refresh_token", "token_invalido")))
                 .andExpect(status().isForbidden());
     }
 
@@ -166,13 +169,15 @@ class AuthControllerTest {
         // Verificamos se ele REALMENTE existe antes de começar
         assertTrue(refreshTokenRepository.findByToken(refreshTokenStr).isPresent());
 
-        RefreshTokenRequestDTO dto = TestUtil.ganerateRefreshTokenRequestDTO(refreshTokenStr);
-
         // 2. Execução
         mockMvc.perform(post("/auth/logout")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isOk());
+                        .cookie(new Cookie("refresh_token", refreshTokenStr)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Set-Cookie",
+                        org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.containsString("refresh_token="),
+                                org.hamcrest.Matchers.containsString("Max-Age=0")
+                        )));
 
         // 3. A "Morte Súbita" (A validação mais importante)
         // O teste só é completo se garantirmos que o token sumiu do mapa

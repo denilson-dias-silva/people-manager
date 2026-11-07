@@ -11,39 +11,38 @@ export const login = async (username, password) => {
 
 const LOGOUT_EVENT_KEY = "logout";
 
-export const logout = () => {
-  removeTokens();
-  localStorage.setItem(LOGOUT_EVENT_KEY, Date.now().toString());
-  window.location.href = "/login";
+export const logout = async () => {
+  try {
+    await api.post("/auth/logout", null, { timeout: 5000 });
+  } catch (error) {
+    console.error("Não foi possível encerrar a sessão na API.", error);
+  } finally {
+    removeTokens();
+    localStorage.setItem(LOGOUT_EVENT_KEY, Date.now().toString());
+    window.location.replace("/login");
+  }
 };
 
-export const getRefreshToken = () => {
-  return localStorage.getItem("refresh_token");
-};
-
-export const setRefreshToken = (token) => {
-  localStorage.setItem("refresh_token", token);
+export const clearLegacyTokens = () => {
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
 };
 
 export const getToken = () => {
-  return localStorage.getItem("access_token");
+  return sessionStorage.getItem("access_token");
 };
 
 export const setToken = (token) => {
-  localStorage.setItem("access_token", token);
+  sessionStorage.setItem("access_token", token);
 };
 
 export const removeTokens = () => {
+  sessionStorage.removeItem("access_token");
   localStorage.removeItem("access_token");
   localStorage.removeItem("refresh_token");
 };
 
 export const refreshTokenRequest = async () => {
-  const refreshToken = getRefreshToken();
-
-  const response = await api.post("/auth/refresh", {
-    refreshToken,
-  });
-
+  const response = await api.post("/auth/refresh");
   return response.data;
 };

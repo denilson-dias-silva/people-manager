@@ -1,4 +1,4 @@
-package com.peoplemanager.peopleapi.dto;
+package com.peoplemanager.peopleapi.dto.user;
 
 import lombok.*;
 

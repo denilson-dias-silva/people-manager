@@ -1,6 +1,6 @@
 package com.peoplemanager.peopleapi.controller;
 
-import com.peoplemanager.peopleapi.dto.EnderecoDTO;
+import com.peoplemanager.peopleapi.dto.correios.EnderecoDTO;
 import com.peoplemanager.peopleapi.service.CorreiosService;
 import com.peoplemanager.peopleapi.validation.Cep;
 import org.springframework.http.ResponseEntity;

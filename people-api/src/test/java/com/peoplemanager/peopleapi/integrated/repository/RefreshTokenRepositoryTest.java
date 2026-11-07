@@ -173,6 +173,8 @@ public class RefreshTokenRepositoryTest {
         User user = new User();
         user.setUsername(username);
         user.setPassword("123");
+        user.setName(username);
+        user.setEmail(username + "@example.com");
         user.setEnabled(true);
 
         return user;

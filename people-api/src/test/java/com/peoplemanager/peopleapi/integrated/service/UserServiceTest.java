@@ -1,7 +1,7 @@
 package com.peoplemanager.peopleapi.integrated.service;
 
-import com.peoplemanager.peopleapi.dto.CreateUserDTO;
-import com.peoplemanager.peopleapi.dto.UserDTO;
+import com.peoplemanager.peopleapi.dto.user.CreateUserDTO;
+import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.exception.BusinessException;
 import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
@@ -44,6 +44,8 @@ public class UserServiceTest {
 		// ASSERT
 		assertNotNull(result.getId());
 		assertEquals("novo_usuario", result.getUsername());
+		assertEquals("novo_usuario", result.getName());
+		assertEquals("novo_usuario@example.com", result.getEmail());
 
 		// Verificação física no banco
 		entityManager.flush();
@@ -121,6 +123,8 @@ public class UserServiceTest {
         CreateUserDTO dto = new CreateUserDTO();
         dto.setUsername(name);
         dto.setPassword(password);
+		dto.setName(name);
+		dto.setEmail(name + "@example.com");
 		dto.setRoleIds(role);
 		return dto;
 	}

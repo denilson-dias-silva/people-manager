@@ -1,6 +1,6 @@
 package com.peoplemanager.peopleapi.service;
 
-import com.peoplemanager.peopleapi.dto.EnderecoDTO;
+import com.peoplemanager.peopleapi.dto.correios.EnderecoDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 

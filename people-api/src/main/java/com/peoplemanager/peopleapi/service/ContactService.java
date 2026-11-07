@@ -1,11 +1,13 @@
 package com.peoplemanager.peopleapi.service;
 
-import com.peoplemanager.peopleapi.dto.ContactDTO;
-import com.peoplemanager.peopleapi.dto.PhoneDTO;
+import com.peoplemanager.peopleapi.dto.contacts.ContactDTO;
+import com.peoplemanager.peopleapi.dto.contacts.PhoneDTO;
 import com.peoplemanager.peopleapi.dto.google.GooglePersonDTO;
 import com.peoplemanager.peopleapi.entity.Contact;
 import com.peoplemanager.peopleapi.entity.Phone;
+import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.repository.ContactRepository;
+import com.peoplemanager.peopleapi.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,24 +18,29 @@ import java.util.List;
 public class ContactService {
 
     private final ContactRepository contactRepository;
+    private final UserRepository userRepository;
     private final GoogleContactsService googleContactsService;
 
     // Injeção explícita do Mock via Qualifier no construtor
     public ContactService(
-            ContactRepository contactRepository,
+            ContactRepository contactRepository, UserRepository userRepository,
             @Qualifier("googleContactsMockService") GoogleContactsService googleContactsService) {
         this.contactRepository = contactRepository;
+        this.userRepository = userRepository;
         this.googleContactsService = googleContactsService;
     }
 
     @Transactional
-    public List<ContactDTO> syncContacts() {
+    public List<ContactDTO> syncContacts(String username) {
         List<GooglePersonDTO> googleContacts = googleContactsService.fetchGoogleContacts();
+
+        User user = userRepository.findByUsername(username).orElseThrow();
 
         for (GooglePersonDTO gPerson : googleContacts) {
             // Lógica de Upsert: Busca por googleId ou instancia um novo registro
             Contact contact = contactRepository.findByGoogleId(gPerson.getResourceName())
                     .orElseGet(() -> Contact.builder()
+                            .user(user)
                             .googleId(gPerson.getResourceName())
                             .build());
 

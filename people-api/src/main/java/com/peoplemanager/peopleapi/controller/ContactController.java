@@ -1,9 +1,10 @@
 package com.peoplemanager.peopleapi.controller;
 
-import com.peoplemanager.peopleapi.dto.ContactDTO;
+import com.peoplemanager.peopleapi.dto.contacts.ContactDTO;
 import com.peoplemanager.peopleapi.service.ContactService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,8 +24,8 @@ public class ContactController {
     }
 
     @PostMapping("/sync")
-    public ResponseEntity<List<ContactDTO>> syncContacts() {
-        List<ContactDTO> updatedContacts = contactService.syncContacts();
+    public ResponseEntity<List<ContactDTO>> syncContacts(Authentication authentication) {
+        List<ContactDTO> updatedContacts = contactService.syncContacts(authentication.getName());
         return ResponseEntity.ok(updatedContacts);
     }
 

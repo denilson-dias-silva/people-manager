@@ -28,6 +28,13 @@ mvn spring-boot:run
 # swagger:
 http://localhost:8080/swagger-ui.html
 
+## Imagens de usuário
+
+O diretório externo padrão para imagens é `./data/user-images`. Ele pode ser alterado
+pela variável de ambiente `USER_IMAGES_DIR`. O banco guarda apenas `thumbnail_key` e
+`thumbnail_content_type`; o endpoint de upload e a entrega das imagens ainda não foram
+implementados.
+
 # Modelo Insert:
 
 //person

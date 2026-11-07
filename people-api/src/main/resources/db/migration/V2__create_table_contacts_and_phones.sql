@@ -3,6 +3,7 @@
 -- 1. Tabela Principal de Contatos
 CREATE TABLE contacts (
                           id BIGSERIAL PRIMARY KEY,
+                          user_id BIGSERIAL NOT NULL,
                           google_id VARCHAR(255) UNIQUE,
                           first_name VARCHAR(100) NOT NULL,
                           last_name VARCHAR(100),

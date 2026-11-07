@@ -1,7 +1,7 @@
 package com.peoplemanager.peopleapi.controller;
 
-import com.peoplemanager.peopleapi.dto.CreateUserDTO;
-import com.peoplemanager.peopleapi.dto.UserDTO;
+import com.peoplemanager.peopleapi.dto.user.CreateUserDTO;
+import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;

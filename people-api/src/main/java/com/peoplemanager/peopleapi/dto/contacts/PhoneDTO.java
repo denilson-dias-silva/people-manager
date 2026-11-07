@@ -1,6 +1,5 @@
-package com.peoplemanager.peopleapi.dto;
+package com.peoplemanager.peopleapi.dto.contacts;
 
-import com.peoplemanager.peopleapi.entity.Contact;
 import lombok.*;
 
 @Builder

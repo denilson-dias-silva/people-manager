@@ -1,65 +1,114 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import { logout } from "../../services/authService";
 
-function Navbar() {
+const menuGroups = {
+  consultas: ["/user", "/users", "/contacts"],
+  dashboard: ["/dashboard", "/pageTeste"],
+};
+
+function MenuGroup({ id, label, icon, defaultExpanded, children }) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
+
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-      <div className="container-fluid">
-{/*Home*/}        
-        <Link className="navbar-brand fw-bold" to="/home">Home</Link>
-        
-        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-          <span className="navbar-toggler-icon"></span>
-        </button>
+    <li className={`nav-item${expanded ? " menu-open" : ""}`}>
+      <button
+        className={`nav-link w-100 border-0 text-start${expanded ? " active" : ""}`}
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={`${id}-submenu`}
+        onClick={() => setExpanded((isExpanded) => !isExpanded)}
+      >
+        <i className={`nav-icon bi ${icon}`} aria-hidden="true" />
+        <p>{label}</p>
+        <i className="nav-arrow bi bi-chevron-right" aria-hidden="true" />
+      </button>
+      <ul
+        id={`${id}-submenu`}
+        className="nav nav-treeview"
+        style={{ display: expanded ? "block" : "none" }}
+      >
+        {children}
+      </ul>
+    </li>
+  );
+}
 
-        <div className="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul className="navbar-nav me-auto mb-2 mb-lg-0">
+function SubmenuLink({ to, children }) {
+  return (
+    <li className="nav-item">
+      <NavLink to={to} end className="nav-link">
+        <p>{children}</p>
+      </NavLink>
+    </li>
+  );
+}
 
-{/*Consultas */}
-            <li className="nav-item dropdown">
-              <a className="nav-link dropdown-toggle" href="#" id="navbarDropdownConsultas" role="button" data-bs-toggle="dropdown" aria-expanded="false">Consultas</a>
-              <ul className="dropdown-menu" aria-labelledby="navbarDropdownConsultas">
-                
-                <li>
-                  <Link className="dropdown-item" to="/users">Usuários</Link>
-                </li>
-                
-                <li>
-                  <Link className="dropdown-item" to="/contacts">Contatos</Link>
-                </li>
+function FutureMenuItem({ icon, children }) {
+  return (
+    <li className="nav-item">
+      <span className="nav-link disabled" aria-disabled="true">
+        <i className={`nav-icon bi ${icon}`} aria-hidden="true" />
+        <p>{children}</p>
+      </span>
+    </li>
+  );
+}
 
-                <li>
-                  <Link className="dropdown-item" to="/pageTeste">Page Teste</Link>
-                </li>
-                                              
-              </ul>
-            </li>
-{/*Usuarios*/}
-            <li className="nav-item dropdown">
-              <a className="nav-link dropdown-toggle" href="#" id="navbarDropdownUser" role="button" data-bs-toggle="dropdown" aria-expanded="false">Usuário</a>
-              <ul className="dropdown-menu" aria-labelledby="navbarDropdownUser">
-                <li>
-                  <Link className="dropdown-item" to="/profile">Perfil</Link>
-                </li>
-                <li><hr className="dropdown-divider" /></li>
-                <li>
-                  <button className="dropdown-item text-danger" onClick={logout}>Sair</button>
-                </li>
-              </ul>
-            </li>
-{/*Dashboard*/}
+function Navbar() {
+  const { pathname } = useLocation();
+  const activeGroup = Object.entries(menuGroups).find(([, paths]) =>
+    paths.includes(pathname),
+  )?.[0];
+
+  return (
+    <aside id="app-sidebar" className="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+      <div className="sidebar-brand">
+        <NavLink className="brand-link" to="/home">
+          <span className="brand-text fw-light">People Manager</span>
+        </NavLink>
+      </div>
+
+      <div className="sidebar-wrapper">
+        <nav id="navigation" className="mt-2" aria-label="Menu principal">
+          <ul className="nav sidebar-menu flex-column" role="menu">
             <li className="nav-item">
-              <Link className="nav-link" to="/dashboard">Dashboard</Link>
+              <NavLink to="/home" end className="nav-link">
+                <i className="nav-icon bi bi-house-door" aria-hidden="true" />
+                <p>Home</p>
+              </NavLink>
             </li>
-{/*Permições*/}
+
+            <MenuGroup key={`consultas-${pathname}`} id="consultas" label="Consultas" icon="bi-search" defaultExpanded={activeGroup === "consultas"}>
+              <SubmenuLink to="/user">Usuários</SubmenuLink>
+              <SubmenuLink to="/contacts">Contatos</SubmenuLink>
+            </MenuGroup>
+
+            <MenuGroup key={`dashboard-${pathname}`} id="dashboard" label="Dashboard" icon="bi-pie-chart-fill" defaultExpanded={activeGroup === "dashboard"}>
+              <SubmenuLink to="/dashboard">Utilização</SubmenuLink>
+              <SubmenuLink to="/pageTeste">Page Teste</SubmenuLink>
+            </MenuGroup>
+
+            <MenuGroup key={`backoffice-${pathname}`} id="backoffice" label="Backoffice" icon="bi-person-fill-gear" defaultExpanded={activeGroup === "backoffice"}>
+              <SubmenuLink to="/pageTeste">Contatos</SubmenuLink>
+              <SubmenuLink to="/pageTeste">Usuarios</SubmenuLink>
+              <SubmenuLink to="/pageTeste">Perfil</SubmenuLink>
+              <SubmenuLink to="/pageTeste">Permissões</SubmenuLink>
+              <SubmenuLink to="/pageTeste">Mensagens</SubmenuLink>
+              <SubmenuLink to="/pageTeste">Notifificações</SubmenuLink>
+            </MenuGroup>
+
             <li className="nav-item">
-              <span className="nav-link disabled" tabIndex="-1" aria-disabled="true">Permissões</span>
+              <button className="nav-link w-100 border-0 bg-transparent text-start" type="button" onClick={logout}>
+                <i className="nav-icon bi bi-box-arrow-right" aria-hidden="true" />
+                <p>Sair</p>
+              </button>
             </li>
             
           </ul>
-        </div>
+        </nav>
       </div>
-    </nav>
+    </aside>
   );
 }
 

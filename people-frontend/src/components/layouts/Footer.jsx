@@ -1,7 +1,8 @@
 function Footer() {
   return (
-    <footer className="bg-dark text-white text-center py-3">
-      <p className="mb-0">© 2026 PeopleManager - Todos os direitos reservados</p>
+    <footer className="app-footer">
+      <div className="float-end d-none d-sm-inline">People Manager</div>
+      <strong>© 2026 People Manager</strong>
     </footer>
   );
 }

@@ -1,7 +1,7 @@
 package com.peoplemanager.peopleapi.controller;
 
 import com.peoplemanager.peopleapi.dto.PageResponseDTO;
-import com.peoplemanager.peopleapi.dto.PersonDTO;
+import com.peoplemanager.peopleapi.dto.contacts.PersonDTO;
 import com.peoplemanager.peopleapi.service.PersonService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;

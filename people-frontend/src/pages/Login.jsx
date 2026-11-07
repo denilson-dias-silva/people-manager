@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { login, setToken, setRefreshToken } from "../services/authService";
+import { login, setToken } from "../services/authService";
+import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 function Login() {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -18,11 +20,10 @@ function Login() {
       const data = await login(username, password);
 
       setToken(data.accessToken);
-      setRefreshToken(data.refreshToken);
-
+      setUser(data.user);
       navigate("/home");
 
-    } catch (err) {
+    } catch {
       setError("Usuário ou senha inválidos");
     }
   };

@@ -1,6 +1,6 @@
 package com.peoplemanager.peopleapi.service;
 
-import com.peoplemanager.peopleapi.dto.PersonDTO;
+import com.peoplemanager.peopleapi.dto.contacts.PersonDTO;
 import com.peoplemanager.peopleapi.entity.Person;
 import com.peoplemanager.peopleapi.exception.BusinessException;
 import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;

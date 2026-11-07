@@ -1,11 +1,8 @@
 package com.peoplemanager.peopleapi.integrated.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.peoplemanager.peopleapi.dto.CreateUserDTO;
-import com.peoplemanager.peopleapi.dto.LoginRequestDTO;
-import com.peoplemanager.peopleapi.dto.RefreshTokenRequestDTO;
-import com.peoplemanager.peopleapi.dto.UserDTO;
-import com.peoplemanager.peopleapi.entity.User;
+import com.peoplemanager.peopleapi.dto.user.CreateUserDTO;
+import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import com.peoplemanager.peopleapi.service.JwtService;
@@ -19,7 +16,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -114,6 +110,8 @@ class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.username").value("usuario-1"))
+                .andExpect(jsonPath("$.name").value("usuario-1"))
+                .andExpect(jsonPath("$.email").value("usuario-1" + "@example.com"))
                 .andExpect(jsonPath("$.enabled").value(true));
     }
 

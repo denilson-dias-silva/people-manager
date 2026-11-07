@@ -1,39 +1,51 @@
 import { Routes, Route } from "react-router-dom";
 import Layout from "../components/layouts/Layout";
 import ProtectedRoute from "./ProtectedRoute";
+import PublicRoute from "./PublicRoute";
 
 import Login from "../pages/Login";
+import Home from "../pages/Home";
 import Dashboard from "../pages/Dashboard";
 import ContactsPage from "../pages/ContactsPage";
 import UsersPage from "../pages/UsersPage";
 import PageTeste from "../pages/PageTeste";
-import Home from "../pages/Home";
 
 function AppRoutes() {
   return (
     <Routes>
-      {/* rota pública */}
-
-      <Route path="/" element={
-        <Layout>
-          <Login />
-        </Layout>
-      } />
-
-      <Route path="/login" element={
-        <Layout>
-          <Login />
-        </Layout>
-      } />
-
-      <Route path="/home" element={
-        <Layout>
-          <Home />
-        </Layout>
-      } />      
+      {/* Rotas públicas sem o layout autenticado */}
+      <Route
+        path="/"
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        }
+      />
 
       {/* rotas protegidas com layout */}
-      <Route path="/dashboard" element={
+      <Route
+        path="/home"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Home />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/dashboard"
+        element={
           <ProtectedRoute>
             <Layout>
               <Dashboard />
@@ -42,7 +54,9 @@ function AppRoutes() {
         }
       />
 
-      <Route path="/contacts"element={
+      <Route
+        path="/contacts"
+        element={
           <ProtectedRoute>
             <Layout>
               <ContactsPage />
@@ -51,7 +65,9 @@ function AppRoutes() {
         }
       />
 
-      <Route path="/users" element={
+      <Route
+        path="/user"
+        element={
           <ProtectedRoute>
             <Layout>
               <UsersPage />
@@ -60,7 +76,20 @@ function AppRoutes() {
         }
       />
 
-      <Route path="/pageTeste" element={
+      <Route
+        path="/users"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <UsersPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/pageTeste"
+        element={
           <ProtectedRoute>
             <Layout>
               <PageTeste />
@@ -68,7 +97,6 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
     </Routes>
   );
 }

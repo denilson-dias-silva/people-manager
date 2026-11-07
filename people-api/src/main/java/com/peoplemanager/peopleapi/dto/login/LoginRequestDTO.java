@@ -1,16 +1,14 @@
-package com.peoplemanager.peopleapi.dto;
+package com.peoplemanager.peopleapi.dto.login;
 
 import lombok.*;
-import java.util.Set;
 
 @Builder
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CreateUserDTO {
-
+public class LoginRequestDTO{
     private String username;
     private String password;
-    private Set<Long> roleIds;
+    private String machineId;
 }

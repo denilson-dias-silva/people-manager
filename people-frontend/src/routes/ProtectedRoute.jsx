@@ -1,11 +1,13 @@
 import { Navigate } from "react-router-dom";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { getToken, logout } from "../services/authService";
+import { useAuth } from "../context/AuthContext";
 import useIdleTimeout from "../hooks/useIdleTimeout";
-import { IDLE_TIMEOUT, WARNING_TIMEOUT } from "../constants/appConstants";
+import { LOGOUT_TIMEOUT, WARNING_TIMEOUT } from "../constants/appConstants";
 import SessionTimeoutModal from "../components/SessionTimeoutModal";
 
 function ProtectedRoute({ children }) {
+  const { ready } = useAuth();
   const token = getToken();
 
   const [showModal, setShowModal] = useState(false);
@@ -18,23 +20,34 @@ function ProtectedRoute({ children }) {
 
       // inicia contagem final para logout
       logoutTimerRef.current = setTimeout(() => {
-        logout();
-      }, WARNING_TIMEOUT);
+        void logout();
+      }, LOGOUT_TIMEOUT);
     },
-    IDLE_TIMEOUT - WARNING_TIMEOUT,
-    Boolean(token)
+    WARNING_TIMEOUT,
+    Boolean(token) && !showModal
   );
+
+  useEffect(() => () => {
+    if (logoutTimerRef.current) {
+      clearTimeout(logoutTimerRef.current);
+    }
+  }, []);
 
   const handleContinue = () => {
     setShowModal(false);
 
     if (logoutTimerRef.current) {
       clearTimeout(logoutTimerRef.current);
+      logoutTimerRef.current = null;
     }
 
     // força reset da atividade simulando evento
     window.dispatchEvent(new Event("mousemove"));
   };
+
+  if (!ready) {
+    return null;
+  }
 
   if (!token) {
     return <Navigate to="/" />;

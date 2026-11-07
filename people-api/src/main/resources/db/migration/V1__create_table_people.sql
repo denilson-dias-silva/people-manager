@@ -9,7 +9,13 @@ CREATE TABLE users (
     id BIGSERIAL PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    enabled BOOLEAN DEFAULT TRUE
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(120) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT NULL,
+    enabled BOOLEAN DEFAULT TRUE,
+    thumbnail_key VARCHAR(255),
+    thumbnail_content_type VARCHAR(100)
 );
 
 -- 3. Tabela de Relacionamento (Muitos-para-Muitos)
@@ -63,9 +69,25 @@ INSERT INTO roles (name) VALUES
     ('ROLE_USER');
 
 -- senha 123456
-INSERT INTO users (username, password) VALUES
-    ('user_admin', '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK'),
-    ('user_default', '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK');
+INSERT INTO users (username, password, name, email, created_at, thumbnail_key, thumbnail_content_type) VALUES
+    (
+        'user_admin',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Ken Takakura',
+        'denilson_dias@icloud.com',
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_default',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Momo Ayase',
+        'denilson.dias.silva@gmail.com',
+        CURRENT_DATE,
+        NULL,
+        NULL
+    );
 
 INSERT INTO users_roles (user_id, role_id) VALUES
     (1, 1),

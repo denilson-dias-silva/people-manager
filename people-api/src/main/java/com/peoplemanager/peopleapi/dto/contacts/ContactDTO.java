@@ -1,4 +1,4 @@
-package com.peoplemanager.peopleapi.dto;
+package com.peoplemanager.peopleapi.dto.contacts;
 
 import lombok.*;
 import java.time.LocalDateTime;

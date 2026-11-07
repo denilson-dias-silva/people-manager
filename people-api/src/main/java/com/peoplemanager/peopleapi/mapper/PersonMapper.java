@@ -1,6 +1,6 @@
 package com.peoplemanager.peopleapi.mapper;
 
-import com.peoplemanager.peopleapi.dto.PersonDTO;
+import com.peoplemanager.peopleapi.dto.contacts.PersonDTO;
 import com.peoplemanager.peopleapi.entity.Person;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;

@@ -1,0 +1,27 @@
+
+.header-badge-msg {
+  position: absolute;
+  top: 10px;
+  left: 68%;
+  transform: translate(-50%, -50%);
+
+  min-width: 1rem;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.55rem;
+  line-height: 1;
+}
+
+.header-badge-alert {
+  position: absolute;
+  top: 10px;
+  left: 68%;
+  transform: translate(-50%, -50%);
+
+  min-width: 1rem;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.55rem;
+  color: black;
+  line-height: 1;
+}
+
+

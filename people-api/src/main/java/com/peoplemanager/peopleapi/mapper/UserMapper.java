@@ -1,7 +1,7 @@
 package com.peoplemanager.peopleapi.mapper;
 
-import com.peoplemanager.peopleapi.dto.CreateUserDTO;
-import com.peoplemanager.peopleapi.dto.UserDTO;
+import com.peoplemanager.peopleapi.dto.user.CreateUserDTO;
+import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
 import org.mapstruct.Mapper;

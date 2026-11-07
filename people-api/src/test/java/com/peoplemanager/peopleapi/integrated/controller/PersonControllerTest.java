@@ -1,7 +1,7 @@
 package com.peoplemanager.peopleapi.integrated.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.peoplemanager.peopleapi.dto.PersonDTO;
+import com.peoplemanager.peopleapi.dto.contacts.PersonDTO;
 import com.peoplemanager.peopleapi.entity.Person;
 import com.peoplemanager.peopleapi.repository.PersonRepository;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import jakarta.transaction.Transactional;
-import java.time.LocalDateTime;
+
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;

@@ -6,6 +6,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -25,11 +26,42 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true, length = 50)
     private String username;
 
+    @Column(nullable = false, length = 255)
     private String password;
 
-    private Boolean enabled;
+    @Column(nullable = false, length = 255)
+    private String name; // Novo campo
+
+    @Column(nullable = false, length = 120)
+    private String email; // Novo campo
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt; // Novo campo
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt; // Novo campo
+
+    private Boolean enabled = true;
+
+    @Column(name = "thumbnail_key", length = 255)
+    private String thumbnailKey;
+
+    @Column(name = "thumbnail_content_type", length = 100)
+    private String thumbnailContentType;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

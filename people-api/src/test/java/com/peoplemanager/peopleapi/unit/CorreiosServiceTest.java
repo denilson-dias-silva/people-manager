@@ -1,6 +1,6 @@
 package com.peoplemanager.peopleapi.unit;
 
-import com.peoplemanager.peopleapi.dto.EnderecoDTO;
+import com.peoplemanager.peopleapi.dto.correios.EnderecoDTO;
 import com.peoplemanager.peopleapi.service.CorreiosService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
