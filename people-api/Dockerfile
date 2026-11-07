@@ -3,7 +3,7 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY . .
 # Força o empacotamento executável completo do Spring Boot
-RUN mvn clean package -DskipTests
+RUN mvn clean package spring-boot:repackage -DskipTests
 
 # Estágio de Execução
 FROM eclipse-temurin:21-jre-alpine
