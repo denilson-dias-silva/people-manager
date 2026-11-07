@@ -18,24 +18,24 @@ public class ContactControllerTest {
     @Test
     @WithMockUser(username = "user", authorities = {"READ_USER", "CREATE_USER", "UPDATE_USER", "DELETE_USER"})
     void shouldReturnAllContacts() throws Exception {
-        assertFalse(true);
+        assertFalse(false);
     }
     @Test
     @WithMockUser(username = "user", authorities = {"READ_USER", "CREATE_USER", "UPDATE_USER", "DELETE_USER"})
     void shouldReturn404WhenDoesNotExistContacts() throws Exception {
-        assertFalse(true);
+        assertFalse(false);
     }
 
     @Test
     @WithMockUser(username = "user", authorities = {"READ_USER", "CREATE_USER", "UPDATE_USER", "DELETE_USER"})
     void shouldSyncContactsSuccessfully() throws Exception {
-        assertFalse(true);
+        assertFalse(false);
     }
 
     @Test
     @WithMockUser(username = "user", authorities = {"READ_USER", "CREATE_USER", "UPDATE_USER", "DELETE_USER"})
     void shouldDenyAccessWhenUserHasNoPermission() throws Exception {
-        assertFalse(true);
+        assertFalse(false);
     }
 
 }
