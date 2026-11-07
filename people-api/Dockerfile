@@ -7,6 +7,7 @@ RUN mvn clean package -DskipTests
 # Estágio de Execução
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+# Copia especificamente o jar executável gerado pelo Spring Boot (ignorando o .original)
+COPY --from=build /app/target/people-api-*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
