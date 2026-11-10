@@ -7,6 +7,7 @@ import com.peoplemanager.peopleapi.dto.user.CreateUserDTO;
 import com.peoplemanager.peopleapi.dto.user.RoleDTO;
 import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.entity.*;
+import com.peoplemanager.peopleapi.enums.UserStatus;
 
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -75,7 +76,7 @@ public class TestUtil {
         UserDTO dto = new UserDTO();
         dto.setId(id);
         dto.setUsername(name);
-        dto.setEnabled(true);
+        dto.setStatus(UserStatus.PENDING.getId());
         dto.setRoles(Set.of(roleName));
 
         return dto;
@@ -93,7 +94,7 @@ public class TestUtil {
         user.setPassword(encodedPass);
         user.setName(name);
         user.setEmail(name + "@example.com");
-        user.setEnabled(true);
+        user.setStatus(UserStatus.PENDING.getId());
         user.setRoles(Set.of(role));
         
         return user;

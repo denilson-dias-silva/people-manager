@@ -27,18 +27,14 @@ src/
 
 ## 📁 `src/api/api.js`
 
-Responsável por criar uma instância centralizada do Axios.
+Responsável por criar uma instância centralizada do Axios. A URL da API é lida da variável `VITE_API_URL`, definida conforme o ambiente:
 
-### Função:
+* `.env.development`: usada ao executar `npm run dev` (local: `http://localhost:8080`)
+* `.env.production`: usada ao executar `npm run build` (produção: `https://people-api-yx2q.onrender.com`)
 
-* Definir a URL base da API
-* Centralizar configurações HTTP
+Para apontar para outra API, altere o valor nesses arquivos ou defina `VITE_API_URL` no ambiente de build/deploy. No Render, configure essa variável no serviço frontend e faça um novo deploy para que o valor seja incorporado ao build.
 
-```javascript
-const api = axios.create({
-  baseURL: "http://localhost:8080",
-});
-```
+> Variáveis `VITE_*` são incluídas no código enviado ao navegador; use-as somente para configurações públicas, nunca para senhas ou segredos.
 
 ### Benefício:
 

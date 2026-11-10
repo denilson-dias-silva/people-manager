@@ -39,8 +39,8 @@ public class RefreshTokenServiceTest {
     @DisplayName("Deve criar um novo token e remover tokens antigos do mesmo usuário")
     void shouldCreateRefreshTokenAndCleanupOldOnes() {
         // ARRANGE
-        // Usamos o "user_admin" que já existe via Migration
-        String username = "user_admin";
+        // Usamos o "user_01" que já existe via migration
+        String username = "user_01";
         User user = userRepository.findByUsername(username).orElseThrow();
 
         // Criamos um token manual "sujo" para garantir que o service vai limpá-lo
@@ -74,7 +74,7 @@ public class RefreshTokenServiceTest {
     @DisplayName("Deve validar um token com sucesso se ele não estiver expirado")
     void shouldValidateTokenSuccessfully() {
         // ARRANGE
-        String username = "user_default"; // Da migration
+        String username = "user_02"; // Da migration
         RefreshToken token = refreshTokenService.create(username);
         entityManager.flush();
         entityManager.clear();
@@ -91,7 +91,7 @@ public class RefreshTokenServiceTest {
     @DisplayName("Deve lançar exceção e remover o token se ele estiver expirado")
     void shouldThrowExceptionAndRemoveTokenWhenExpired() {
         // ARRANGE
-        User user = userRepository.findByUsername("user_admin").orElseThrow();
+        User user = userRepository.findByUsername("user_01").orElseThrow();
 
         RefreshToken expiredToken = new RefreshToken();
         expiredToken.setUser(user);
@@ -129,7 +129,7 @@ public class RefreshTokenServiceTest {
     @DisplayName("Deve deletar token pelo valor da String")
     void shouldDeleteTokenByString() {
         // ARRANGE
-        RefreshToken token = refreshTokenService.create("user_admin");
+        RefreshToken token = refreshTokenService.create("user_01");
         String tokenStr = token.getToken();
 
         // ACT

@@ -16,7 +16,7 @@ public class UserDTO {
     private String email;
     private String thumbnailKey;
     private String thumbnailContentType;
-    private Boolean enabled;
+    private Integer status;
     private Set<String> roles;
 
 }

@@ -4,6 +4,7 @@ import com.peoplemanager.peopleapi.dto.user.CreateUserDTO;
 import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
+import com.peoplemanager.peopleapi.enums.UserStatus;
 import com.peoplemanager.peopleapi.exception.BusinessException;
 import com.peoplemanager.peopleapi.exception.ResourceNotFoundException;
 import com.peoplemanager.peopleapi.mapper.UserMapper;
@@ -48,7 +49,7 @@ public class UserService {
 
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setRoles(roles);
-        user.setEnabled(true);
+        user.setStatus(UserStatus.PENDING.getId());
 
         User saved = repository.save(user);
         log.info("Usuário criado com sucesso: {}", user.getUsername());

@@ -112,7 +112,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.username").value("usuario-1"))
                 .andExpect(jsonPath("$.name").value("usuario-1"))
                 .andExpect(jsonPath("$.email").value("usuario-1" + "@example.com"))
-                .andExpect(jsonPath("$.enabled").value(true));
+                .andExpect(jsonPath("$.status").value(1));
     }
 
     @Test
@@ -126,7 +126,7 @@ class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.username").value("usuario-sucesso"))
-                .andExpect(jsonPath("$.enabled").value(true));
+                .andExpect(jsonPath("$.status").value(1));
     }
 
 

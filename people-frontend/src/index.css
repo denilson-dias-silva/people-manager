@@ -12,6 +12,20 @@ body,
   margin: 0;
 }
 
+body {
+  font-size: 0.9rem;
+  font-size: var(--bs-body-font-size);
+  margin: 0;
+  font-family: var(--bs-body-font-family);
+  font-weight: var(--bs-body-font-weight);
+  line-height: var(--bs-body-line-height);
+  color: var(--bs-body-color);
+  text-align: var(--bs-body-text-align);
+  background-color: var(--bs-body-bg);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .sidebar-menu > .nav-item > .nav-link.active {
   background-color: rgba(255, 255, 255, 0.08);
 }
@@ -34,4 +48,8 @@ body,
   width: 2px;
   background-color: #3b82f6;
   content: "";
+}
+
+.header-breadcrumb .breadcrumb a {
+  text-decoration: none;
 }

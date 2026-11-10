@@ -1,6 +1,7 @@
 package com.peoplemanager.peopleapi.integrated.repository;
 
 import com.peoplemanager.peopleapi.entity.User;
+import com.peoplemanager.peopleapi.enums.UserStatus;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
@@ -121,7 +122,7 @@ class UserRepositoryTest {
         user.setPassword("123");
         user.setName(username);
         user.setEmail(username + "@example.com");
-        user.setEnabled(true);
+        user.setStatus(UserStatus.PENDING.getId());
         return user;
     }
 

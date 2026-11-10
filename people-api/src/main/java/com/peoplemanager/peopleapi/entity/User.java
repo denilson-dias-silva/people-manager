@@ -1,5 +1,6 @@
 package com.peoplemanager.peopleapi.entity;
 
+import com.peoplemanager.peopleapi.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
@@ -44,7 +45,8 @@ public class User implements UserDetails {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt; // Novo campo
 
-    private Boolean enabled = true;
+    @Column(name = "status")
+    private Integer status;
 
     @Column(name = "thumbnail_key", length = 255)
     private String thumbnailKey;
@@ -111,6 +113,6 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return this.enabled != null && this.enabled;
+        return status != null && UserStatus.findById(status) == UserStatus.ACTIVE;
     }
 }

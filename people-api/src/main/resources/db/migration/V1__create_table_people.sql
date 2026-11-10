@@ -13,7 +13,7 @@ CREATE TABLE users (
     email VARCHAR(120) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT NULL,
-    enabled BOOLEAN DEFAULT TRUE,
+    status INTEGER,
     thumbnail_key VARCHAR(255),
     thumbnail_content_type VARCHAR(100)
 );
@@ -68,30 +68,131 @@ INSERT INTO roles (name) VALUES
     ('ROLE_ADMIN'),
     ('ROLE_USER');
 
--- senha 123456
-INSERT INTO users (username, password, name, email, created_at, thumbnail_key, thumbnail_content_type) VALUES
+-- senha 124578
+INSERT INTO users (username, password, name, email, status,created_at, thumbnail_key, thumbnail_content_type) VALUES
     (
-        'user_admin',
+        'user_01',
         '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
         'Ken Takakura',
         'denilson_dias@icloud.com',
+        2,
         CURRENT_DATE,
         NULL,
         NULL
     ),
     (
-        'user_default',
+        'user_02',
         '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
         'Momo Ayase',
         'denilson.dias.silva@gmail.com',
+        2,
         CURRENT_DATE,
         NULL,
         NULL
-    );
+    ),
+    (
+        'user_03',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Alexander Pierce',
+        'alexander.pierce@example.com',
+        2,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_04',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Sarah Bullock',
+        'sarah.bullock@example.com',
+        2,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_05',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Daniel Cooper',
+        'daniel.cooper@example.com',
+        2,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_06',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Nora Vans',
+        'nora.vans@example.com',
+        2,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_07',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Jane Holland',
+        'jane.holland@example.com',
+        2,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_08',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Kenneth Miles',
+        'kenneth.miles@example.com',
+        2,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_09',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Nadia Carmichael',
+        'nadia.carmichael@example.com',
+        2,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_10',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Marcus Reed',
+        'marcus.reed@example.com',
+        3,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    ),
+    (
+        'user_11',
+        '$2a$10$PKYTBi1Cf2aSLhVaSRBydOU6fDHVW3O.9ROQ6./WZ/U1NU9zSd9eK',
+        'Elena Weber',
+        'elena.weber@example.com',
+        4,
+        CURRENT_DATE,
+        NULL,
+        NULL
+    );    
 
 INSERT INTO users_roles (user_id, role_id) VALUES
     (1, 1),
-    (2, 2);
+    (2, 1),
+    (3, 2),
+    (4, 2),
+    (5, 2),
+    (6, 2),
+    (7, 2),
+    (8, 2),
+    (9, 2),
+    (10, 2),
+    (11, 2);
 
 INSERT INTO permissions (name) VALUES
     ('READ_USER'),

@@ -5,6 +5,7 @@ import com.peoplemanager.peopleapi.dto.login.LoginRequestDTO;
 import com.peoplemanager.peopleapi.entity.Permission;
 import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
+import com.peoplemanager.peopleapi.enums.UserStatus;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import com.peoplemanager.peopleapi.service.JwtService;
@@ -70,6 +71,7 @@ class AuthControllerTest {
     @Test
     void shouldAuthenticateUserAndReturnTokensWhenCredentialsAreValid() throws Exception {
         User user = TestUtil.ganerateUser(null, "john", passwordEncoder.encode("123"));
+        user.setStatus(UserStatus.ACTIVE.getId());
         userRepository.save(user);
 
         LoginRequestDTO dto = TestUtil.ganerateLoginRequestDTO("john","123");

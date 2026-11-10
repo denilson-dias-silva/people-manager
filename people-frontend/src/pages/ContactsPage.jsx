@@ -40,7 +40,7 @@ function ContactsPage() {
     <div className="container-fluid">
       {/* Cabeçalho da página com título e botão de ação */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="fw-bold mb-0">Gerenciador de Contatos</h2>
+        <h1 className="mb-0 fs-3">Gerenciador de Contatos</h1>
         <button
           className="btn btn-primary d-flex align-items-center gap-2"
           onClick={handleSync}

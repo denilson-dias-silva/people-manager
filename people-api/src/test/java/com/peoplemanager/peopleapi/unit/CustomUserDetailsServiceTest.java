@@ -1,6 +1,7 @@
 package com.peoplemanager.peopleapi.unit;
 
 import com.peoplemanager.peopleapi.entity.User;
+import com.peoplemanager.peopleapi.enums.UserStatus;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import com.peoplemanager.peopleapi.service.CustomUserDetailsService;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ class CustomUserDetailsServiceTest {
         user.setId(1L);
         user.setUsername("john");
         user.setPassword("encoded_password");
-        user.setEnabled(true);
+        user.setStatus(UserStatus.PENDING.getId());
 
         when(userRepository.findByUsername("john")).thenReturn(Optional.of(user));
 

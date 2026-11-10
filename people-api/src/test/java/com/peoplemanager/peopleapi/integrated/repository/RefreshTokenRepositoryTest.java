@@ -2,6 +2,7 @@ package com.peoplemanager.peopleapi.integrated.repository;
 
 import com.peoplemanager.peopleapi.entity.RefreshToken;
 import com.peoplemanager.peopleapi.entity.User;
+import com.peoplemanager.peopleapi.enums.UserStatus;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import com.peoplemanager.peopleapi.service.RefreshTokenService;
@@ -175,7 +176,7 @@ public class RefreshTokenRepositoryTest {
         user.setPassword("123");
         user.setName(username);
         user.setEmail(username + "@example.com");
-        user.setEnabled(true);
+        user.setStatus(UserStatus.PENDING.getId());
 
         return user;
     }
