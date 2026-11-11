@@ -15,6 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.*;
@@ -156,21 +159,23 @@ class UserServiceTest {
     @Test
     void shouldReturnAllUsers() {
         // Arrange
+        var pageable = PageRequest.of(0, 5);
         User user = new User();
         user.setUsername("user1");
 
         UserDTO dto = new UserDTO();
         dto.setUsername("user1");
 
-        when(repository.findAll()).thenReturn(List.of(user));
+        when(repository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(user), pageable, 1));
         when(mapper.toDTO(user)).thenReturn(dto);
 
         // Act
-        List<UserDTO> result = service.findAll();
+        Page<UserDTO> result = service.findAll(pageable);
 
         // Assert
-        assertEquals(1, result.size());
-        assertEquals("user1", result.getFirst().getUsername());
+        assertEquals(1, result.getContent().size());
+        assertEquals("user1", result.getContent().getFirst().getUsername());
+        verify(repository).findAll(pageable);
     }
 
     // =========================

@@ -4,13 +4,14 @@ import com.peoplemanager.peopleapi.dto.PageResponseDTO;
 import com.peoplemanager.peopleapi.dto.contacts.PersonDTO;
 import com.peoplemanager.peopleapi.service.PersonService;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/person")
@@ -24,7 +25,11 @@ public class PersonController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('READ_PERSON')")
-    public ResponseEntity<PageResponseDTO<PersonDTO>> findAll(@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+    public ResponseEntity<PageResponseDTO<PersonDTO>> findAll(
+            @ParameterObject
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC)
+            Pageable pageable
+    ) {
 
         Page<PersonDTO> page = service.findAll(pageable);
 

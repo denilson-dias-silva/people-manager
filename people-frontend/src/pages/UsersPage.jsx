@@ -1,22 +1,61 @@
 import { useEffect, useState } from "react";
 import { getUsers } from "../services/userService";
+import { userStatus } from "../constants/userStatus";
+import { roleDescription } from "../constants/roleDescription";
 import Breadcrumb from "../components/Breadcrumb";
 import GridPagination from "../components/GridPagination"
 
 function UsersPage() {
   const [users, setUsers] = useState([]);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(5);
+  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getUsers()
-      .then(setUsers)
+    let isCurrentRequest = true;
+
+    getUsers(page, size)
+      .then((data) => {
+        if (!isCurrentRequest) return;
+
+        setUsers(data.content);
+        setTotalElements(data.totalElements);
+        setTotalPages(data.totalPages);
+      })
       .catch((error) => {
+        if (!isCurrentRequest) return;
+
         console.error("Erro ao carregar usuários:", error);
         setError("Não foi possível carregar os usuários.");
       })
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => {
+        if (isCurrentRequest) setLoading(false);
+      });
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [page, size]);
+
+  const handlePageChange = (nextPage) => {
+    if (nextPage === page) return;
+
+    setLoading(true);
+    setError("");
+    setPage(nextPage);
+  };
+
+  const handleSizeChange = (nextSize) => {
+    if (nextSize === size) return;
+
+    setLoading(true);
+    setError("");
+    setSize(nextSize);
+    setPage(0);
+  };
 
   return (
     <div className="container-fluid">
@@ -76,6 +115,7 @@ function UsersPage() {
                         <thead>
                           <tr>
                             <th scope="col">User</th>
+                            <th scope="col">Login</th>
                             <th scope="col">Email</th>
                             <th scope="col">Role</th>
                             <th scope="col">Status</th>
@@ -85,255 +125,78 @@ function UsersPage() {
                         </thead>
                         
                         <tbody>
-{/* Item linha ----------------------------------------------------------------------------------------*/}                          
-                          <tr>                            
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/user1-128x128.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span>Alexander Pierce</span>
-                              </div>
-                            </td>
-                            <td>alexander.pierce@example.com</td>
-                            <td>
-                              <span className="badge text-bg-danger"> Administrator </span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-success">Active</span>
-                            </td>
-                            <td>Mar 12, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Alexander Pierce">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Alexander Pierce">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
 {/* Item linha ----------------------------------------------------------------------------------------*/}
-                          <tr>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/user3-128x128.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span>Sarah Bullock</span>
-                              </div>
-                            </td>
-                            <td>sarah.bullock@example.com</td>
-                            <td>
-                              <span className="badge text-bg-primary">Editor</span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-success">Active</span>
-                            </td>
-                            <td>Apr 3, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Sarah Bullock">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Sarah Bullock">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
+
+                          {users.length === 0 ? (
+                            <tr>
+                              <td colSpan="2" className="text-center py-4 text-muted">
+                                Nenhum usuário cadastrado.
+                              </td>
+                            </tr>
+                          ) : (
+                            users.map((user) => {
+                              const status = userStatus(user.status);
+                              const createDate = new Date(user.createdAt).toLocaleDateString('pt-BR');
+
+                              return (
+                            <tr key={user.id}>
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  <img src="./assets/img/user1-128x128.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
+                                  <span>{user.name}</span>
+                                </div>
+                              </td>
+                              <td>{user.username}</td>
+                              <td>{user.email}</td>
+                              <td>
+                                {Array.isArray(user.roles) && user.roles.length > 0 ? (
+                                  <div className="d-flex flex-wrap gap-1">
+                                    {user.roles.map((role) => {
+                                      const description = roleDescription(role);
+
+                                      return (
+                                        <span key={role} className={description.badgeClass}>
+                                          {description.label}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                ) : (
+                                  <span className="text-muted">Sem role atribuída</span>
+                                )}
+                              </td>
+                              <td>
+                                <span className={status.badgeClass}>{status.label}</span>
+                              </td>
+                              <td>{createDate}</td>
+                              <td className="text-end">
+                                <div className="btn-group btn-group-sm">
+                                  <button type="button" className="btn btn-outline-secondary" aria-label="Edit Alexander Pierce">
+                                    <i className="bi bi-pencil" aria-hidden="true"> </i>
+                                  </button>
+                                  <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Alexander Pierce">
+                                    <i className="bi bi-trash" aria-hidden="true"> </i>
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                              );
+                            })
+                          )}
 {/* Item linha ----------------------------------------------------------------------------------------*/}
-                          <tr>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/user6-128x128.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span>Daniel Cooper</span>
-                              </div>
-                            </td>
-                            <td>daniel.cooper@example.com</td>
-                            <td>
-                              <span className="badge text-bg-info">Author</span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-warning">Pending</span>
-                            </td>
-                            <td>Apr 28, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Daniel Cooper">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Daniel Cooper">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-{/* Item linha ----------------------------------------------------------------------------------------*/}
-                          <tr>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/user4-128x128.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span>Nora Vans</span>
-                              </div>
-                            </td>
-                            <td>nora.vans@example.com</td>
-                            <td>
-                              <span className="badge text-bg-primary">Editor</span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-success">Active</span>
-                            </td>
-                            <td>May 9, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Nora Vans">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Nora Vans">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-{/* Item linha ----------------------------------------------------------------------------------------*/}
-                          <tr>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/user7-128x128.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span>Jane Holland</span>
-                              </div>
-                            </td>
-                            <td>jane.holland@example.com</td>
-                            <td>
-                              <span className="badge text-bg-secondary"> Subscriber </span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-success">Active</span>
-                            </td>
-                            <td>May 21, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Jane Holland">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Jane Holland">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-{/* Item linha ----------------------------------------------------------------------------------------*/}
-                          <tr>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/user8-128x128.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span>Kenneth Miles</span>
-                              </div>
-                            </td>
-                            <td>kenneth.miles@example.com</td>
-                            <td>
-                              <span className="badge text-bg-info">Author</span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-danger"> Suspended </span>
-                            </td>
-                            <td>Jun 2, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Kenneth Miles">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Kenneth Miles">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-{/* Item linha ----------------------------------------------------------------------------------------*/}
-                          <tr>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/user2-160x160.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span> Nadia Carmichael </span>
-                              </div>
-                            </td>
-                            <td>nadia.carmichael@example.com</td>
-                            <td>
-                              <span className="badge text-bg-secondary"> Subscriber </span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-success">Active</span>
-                            </td>
-                            <td>Jun 15, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Nadia Carmichael">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Nadia Carmichael">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-{/* Item linha ----------------------------------------------------------------------------------------*/}
-                          <tr>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/user5-128x128.jpg" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span>Marcus Reed</span>
-                              </div>
-                            </td>
-                            <td>marcus.reed@example.com</td>
-                            <td>
-                              <span className="badge text-bg-primary">Editor</span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-warning">Pending</span>
-                            </td>
-                            <td>Jun 24, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Marcus Reed">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Marcus Reed">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-{/* Item linha ----------------------------------------------------------------------------------------*/}
-                          <tr>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <img src="./assets/img/avatar5.png" alt="" className="img-size-32 rounded-circle me-2"></img>
-                                <span>Elena Weber</span>
-                              </div>
-                            </td>
-                            <td>elena.weber@example.com</td>
-                            <td>
-                              <span className="badge text-bg-secondary"> Subscriber </span>
-                            </td>
-                            <td>
-                              <span className="badge text-bg-success">Active</span>
-                            </td>
-                            <td>Jul 1, 2025</td>
-                            <td className="text-end">
-                              <div className="btn-group btn-group-sm">
-                                <button type="button" className="btn btn-outline-secondary" aria-label="Edit Elena Weber">
-                                  <i className="bi bi-pencil" aria-hidden="true"> </i>
-                                </button>
-                                <button type="button" className="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modal-delete-user" aria-label="Delete Elena Weber">
-                                  <i className="bi bi-trash" aria-hidden="true"> </i>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-{/* ---------------------------------------------------------------------------------------------------*/}                          
+
                         </tbody>
                       </table>
                     </div>
                   </div>
-                  <GridPagination/>
+                  <GridPagination
+                    page={page}
+                    size={size}
+                    totalElements={totalElements}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                    onSizeChange={handleSizeChange}
+                  />
                 </div>
               </div>
             </div>

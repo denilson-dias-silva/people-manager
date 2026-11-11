@@ -24,7 +24,7 @@ public class MessagingService {
     }
 
     public SumaryResponseDTO getSummary(String username) {
-        User user = userRepository.findByUsername("user_default").orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findByUsername("user01").orElseThrow(() -> new RuntimeException("User not found"));
 
         UserDTO userDTO =  mapper.toDTO(user);
 

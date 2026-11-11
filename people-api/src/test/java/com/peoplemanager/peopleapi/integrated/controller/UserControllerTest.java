@@ -76,9 +76,12 @@ class UserControllerTest {
         userService.create(userDto1);
         userService.create(userDto2);
 
-        mockMvc.perform(get("/users"))
+        mockMvc.perform(get("/users").param("page", "0").param("size", "2"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()", greaterThanOrEqualTo(2)));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(2)));
     }
 
     @Test
@@ -112,7 +115,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.username").value("usuario-1"))
                 .andExpect(jsonPath("$.name").value("usuario-1"))
                 .andExpect(jsonPath("$.email").value("usuario-1" + "@example.com"))
-                .andExpect(jsonPath("$.status").value(1));
+                .andExpect(jsonPath("$.status").value("PENDING"));
     }
 
     @Test
@@ -126,7 +129,7 @@ class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.username").value("usuario-sucesso"))
-                .andExpect(jsonPath("$.status").value(1));
+                .andExpect(jsonPath("$.status").value("PENDING"));
     }
 
 

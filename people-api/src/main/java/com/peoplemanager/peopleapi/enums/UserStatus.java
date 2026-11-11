@@ -23,4 +23,15 @@ public enum UserStatus {
         }
         throw new IllegalArgumentException("ID de status inválido: " + id);
     }
+
+    public static UserStatus findByName(String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Nome de status inválido: null");
+        }
+        try {
+            return UserStatus.valueOf(name);
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException("Nome de status inválido: " + name, exception);
+        }
+    }
 }

@@ -76,7 +76,7 @@ public class TestUtil {
         UserDTO dto = new UserDTO();
         dto.setId(id);
         dto.setUsername(name);
-        dto.setStatus(UserStatus.PENDING.getId());
+        dto.setStatus(UserStatus.PENDING.name());
         dto.setRoles(Set.of(roleName));
 
         return dto;
