@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { getUsers } from "../services/userService";
-import { userStatus } from "../constants/userStatus";
-import { roleDescription } from "../constants/roleDescription";
-import Breadcrumb from "../components/Breadcrumb";
-import GridPagination from "../components/GridPagination"
+import { getUsers } from "../../services/userService";
+import { userStatus } from "../../constants/userStatus";
+import { roleDescription } from "../../constants/roleDescription";
+import Breadcrumb from "../../components/Breadcrumb";
+import GridPagination from "../../components/GridPagination"
+import Loading from "../../components/Loading"
 
 function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -62,11 +63,7 @@ function UsersPage() {
       <Breadcrumb title="Users" items={[{ label: "Home", to: "/home" }]} />
 
       {loading ? (
-        <div className="text-center my-5">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Carregando usuarios...</span>
-          </div>
-        </div>
+        <Loading />
       ) : error ? (
         <div className="alert alert-danger" role="alert">
           {error}

@@ -36,6 +36,8 @@ Para apontar para outra API, altere o valor nesses arquivos ou defina `VITE_API_
 
 > Variáveis `VITE_*` são incluídas no código enviado ao navegador; use-as somente para configurações públicas, nunca para senhas ou segredos.
 
+O OAuth do Google usa `VITE_GOOGLE_CLIENT_ID` nos arquivos `.env.development` e `.env.production`. Configure esse ID de cliente como uma variável pública do frontend nos ambientes de deploy e cadastre a origem do frontend no cliente OAuth do Google. O fluxo de contatos solicita somente o escopo `https://www.googleapis.com/auth/contacts.readonly`; habilite a People API no projeto Google Cloud correspondente.
+
 ### Benefício:
 
 Evita repetição de URL e facilita manutenção.

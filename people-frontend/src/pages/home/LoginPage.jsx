@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { login, setToken } from "../services/authService";
-import { useAuth } from "../context/AuthContext";
+import { login, setToken } from "../../services/authService";
+import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 function Login() {
@@ -10,11 +10,13 @@ function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
     setError("");
+    setIsLoading(true);
 
     try {
       const data = await login(username, password);
@@ -25,6 +27,8 @@ function Login() {
 
     } catch {
       setError("Usuário ou senha inválidos");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -41,6 +45,7 @@ function Login() {
               placeholder="Usuário"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              disabled={isLoading}
               required
             />
           </div>
@@ -52,11 +57,21 @@ function Login() {
               placeholder="Senha"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={isLoading}
               required
             />
           </div>
 
-          <button type="submit" className="btn btn-primary w-100">Entrar</button>
+          <button type="submit" className="btn btn-primary w-100" disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+                Entrando...
+              </>
+            ) : (
+              "Entrar"
+            )}
+          </button>
         </form>
 
         {error && <p className="text-danger text-center mt-3">{error}</p>}

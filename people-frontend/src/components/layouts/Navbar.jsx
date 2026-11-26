@@ -5,6 +5,14 @@ import { logout } from "../../services/authService";
 const menuGroups = {
   consultas: ["/user", "/users", "/contacts"],
   dashboard: ["/dashboard", "/pageTeste"],
+  backoffice: [
+    "/backoffice/contacts",
+    "/backoffice/users",
+    "/backoffice/profile",
+    "/backoffice/permissions",
+    "/backoffice/messages",
+    "/backoffice/notifications",
+  ],
 };
 
 function MenuGroup({ id, label, icon, defaultExpanded, children }) {
@@ -44,17 +52,6 @@ function SubmenuLink({ to, children }) {
   );
 }
 
-function FutureMenuItem({ icon, children }) {
-  return (
-    <li className="nav-item">
-      <span className="nav-link disabled" aria-disabled="true">
-        <i className={`nav-icon bi ${icon}`} aria-hidden="true" />
-        <p>{children}</p>
-      </span>
-    </li>
-  );
-}
-
 function Navbar() {
   const { pathname } = useLocation();
   const activeGroup = Object.entries(menuGroups).find(([, paths]) =>
@@ -80,22 +77,22 @@ function Navbar() {
             </li>
 
             <MenuGroup key={`consultas-${pathname}`} id="consultas" label="Consultas" icon="bi-search" defaultExpanded={activeGroup === "consultas"}>
-              <SubmenuLink to="/user">Usuários</SubmenuLink>
-              <SubmenuLink to="/contacts">Contatos</SubmenuLink>
+              <SubmenuLink to="/consultas/user">Usuários</SubmenuLink>
+              <SubmenuLink to="/consultas/contacts">Contatos</SubmenuLink>
             </MenuGroup>
 
             <MenuGroup key={`dashboard-${pathname}`} id="dashboard" label="Dashboard" icon="bi-pie-chart-fill" defaultExpanded={activeGroup === "dashboard"}>
-              <SubmenuLink to="/dashboard">Utilização</SubmenuLink>
-              <SubmenuLink to="/pageTeste">Page Teste</SubmenuLink>
+              <SubmenuLink to="/dashboard/dashboard">Utilização</SubmenuLink>
+              <SubmenuLink to="/dashboard/pageTeste">Page Teste</SubmenuLink>
             </MenuGroup>
 
             <MenuGroup key={`backoffice-${pathname}`} id="backoffice" label="Backoffice" icon="bi-person-fill-gear" defaultExpanded={activeGroup === "backoffice"}>
-              <SubmenuLink to="/pageTeste">Contatos</SubmenuLink>
-              <SubmenuLink to="/pageTeste">Usuarios</SubmenuLink>
-              <SubmenuLink to="/pageTeste">Perfil</SubmenuLink>
-              <SubmenuLink to="/pageTeste">Permissões</SubmenuLink>
-              <SubmenuLink to="/pageTeste">Mensagens</SubmenuLink>
-              <SubmenuLink to="/pageTeste">Notifificações</SubmenuLink>
+              <SubmenuLink to="/backoffice/contacts">Contatos</SubmenuLink>
+              <SubmenuLink to="/backoffice/users">Usuários</SubmenuLink>
+              <SubmenuLink to="/backoffice/profile">Perfil</SubmenuLink>
+              <SubmenuLink to="/backoffice/permissions">Permissões</SubmenuLink>
+              <SubmenuLink to="/backoffice/messages">Mensagens</SubmenuLink>
+              <SubmenuLink to="/backoffice/notifications">Notificações</SubmenuLink>
             </MenuGroup>
 
             <li className="nav-item">

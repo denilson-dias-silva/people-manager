@@ -64,7 +64,7 @@ public class AuthController {
         String accessToken = jwtService.generateToken(user);
         String refreshToken = refreshTokenService.create(user.getUsername()).getToken();
 
-        UserResponseDTO userDto = new UserResponseDTO(user.getUsername(), user.getName());
+        UserResponseDTO userDto = new UserResponseDTO(user.getUsername(), user.getName(), user.getEmail());
         LoginResponseDTO response = new LoginResponseDTO(accessToken, userDto);
 
         return ResponseEntity.ok()
@@ -95,7 +95,7 @@ public class AuthController {
 
         String newAccessToken = jwtService.generateToken(user);
 
-        UserResponseDTO userDto = new UserResponseDTO(user.getUsername(), user.getName());
+        UserResponseDTO userDto = new UserResponseDTO(user.getUsername(), user.getName(), user.getEmail());
         return ResponseEntity.ok(new RefreshResponseDTO(newAccessToken, userDto));
     }
 

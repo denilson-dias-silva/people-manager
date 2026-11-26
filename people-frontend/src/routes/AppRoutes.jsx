@@ -3,17 +3,26 @@ import Layout from "../components/layouts/Layout";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
-import Login from "../pages/Login";
-import Home from "../pages/Home";
-import Dashboard from "../pages/Dashboard";
-import ContactsPage from "../pages/ContactsPage";
-import UsersPage from "../pages/UsersPage";
+import Login from "../pages/home/LoginPage";
+import Home from "../pages/home/HomePage";
 import PageTeste from "../pages/PageTeste";
+
+import ContactsPage from "../pages/consultas/ContactsPage";
+import UsersPage from    "../pages/consultas/UsersPage";
+
+import GerenciarContatosPage from       "../pages/backoffice/GerenciarContatosPage";
+import GerenciarMensagensPage from      "../pages/backoffice/GerenciarMensagensPage";
+import GerenciarNotifificacoesPage from "../pages/backoffice/GerenciarNotifificacoesPage";
+import GerenciarPerfilPage from         "../pages/backoffice/GerenciarPerfilPage";
+import GerenciarPermissoesPage from     "../pages/backoffice/GerenciarPermissoesPage";
+import GerenciarUsuariosPage from       "../pages/backoffice/GerenciarUsuariosPage";
+
+import Dashboard from "../pages/dashboard/DashboardPage";
 
 function AppRoutes() {
   return (
     <Routes>
-      {/* Rotas públicas sem o layout autenticado */}
+{/* Rotas públicas sem o layout autenticado =====================================*/}
       <Route
         path="/"
         element={
@@ -31,7 +40,8 @@ function AppRoutes() {
         }
       />
 
-      {/* rotas protegidas com layout */}
+{/* rotas protegidas com layout =================================================*/}
+      {/*HOME--------------------------------------------------------------------*/}
       <Route
         path="/home"
         element={
@@ -43,8 +53,9 @@ function AppRoutes() {
         }
       />
 
+      {/*DASH--------------------------------------------------------------------*/}
       <Route
-        path="/dashboard"
+        path="/dashboard/dashboard"
         element={
           <ProtectedRoute>
             <Layout>
@@ -55,7 +66,19 @@ function AppRoutes() {
       />
 
       <Route
-        path="/contacts"
+        path="/dashboard/pageTeste"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <PageTeste />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/*CONSULTAS---------------------------------------------------------------*/}
+      <Route
+        path="/consultas/contacts"
         element={
           <ProtectedRoute>
             <Layout>
@@ -66,7 +89,7 @@ function AppRoutes() {
       />
 
       <Route
-        path="/user"
+        path="/consultas/user"
         element={
           <ProtectedRoute>
             <Layout>
@@ -76,27 +99,74 @@ function AppRoutes() {
         }
       />
 
+      {/*BACKOFFICE--------------------------------------------------------------*/}
+
       <Route
-        path="/users"
+        path="/backoffice/contacts"
         element={
           <ProtectedRoute>
             <Layout>
-              <UsersPage />
+              <GerenciarContatosPage />
             </Layout>
           </ProtectedRoute>
         }
       />
 
       <Route
-        path="/pageTeste"
+        path="/backoffice/messages"
         element={
           <ProtectedRoute>
             <Layout>
-              <PageTeste />
+              <GerenciarMensagensPage />
             </Layout>
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/backoffice/notifications"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <GerenciarNotifificacoesPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/backoffice/profile"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <GerenciarPerfilPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/backoffice/permissions"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <GerenciarPermissoesPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/backoffice/users"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <GerenciarUsuariosPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
     </Routes>
   );
 }

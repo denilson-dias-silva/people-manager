@@ -1,34 +1,64 @@
 import { useEffect, useState } from "react";
-import { getContacts, syncContacts } from "../services/contactService";
+import { getContacts, syncContacts } from "../../services/contactService";
+import GridPagination from "../../components/GridPagination";
 
 function ContactsPage() {
   const [contacts, setContacts] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(5);
+  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
 
-  // Carrega os contatos cadastrados no banco ao abrir a página
-  const loadContacts = async () => {
+  useEffect(() => {
+    let isCurrentRequest = true;
+
+    getContacts(page, size)
+      .then((data) => {
+        if (!isCurrentRequest) return;
+
+        setContacts(data.content);
+        setTotalElements(data.totalElements);
+        setTotalPages(data.totalPages);
+      })
+      .catch((error) => {
+        if (!isCurrentRequest) return;
+
+        console.error("Erro ao carregar contatos:", error);
+      })
+      .finally(() => {
+        if (isCurrentRequest) setLoading(false);
+      });
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [page, size]);
+
+  const handlePageChange = (nextPage) => {
+    if (nextPage === page) return;
+
     setLoading(true);
-    try {
-      const data = await getContacts();
-      setContacts(data);
-    } catch (error) {
-      console.error("Erro ao carregar contatos:", error);
-    } finally {
-      setLoading(false);
-    }
+    setPage(nextPage);
   };
 
-  useEffect(() => {
-    loadContacts();
-  }, []);
+  const handleSizeChange = (nextSize) => {
+    if (nextSize === size) return;
+
+    setLoading(true);
+    setSize(nextSize);
+    setPage(0);
+  };
 
   // Handler acionado ao clicar no botão "Atualizar Contatos"
   const handleSync = async () => {
     setSyncing(true);
     try {
-      const updatedData = await syncContacts();
-      setContacts(updatedData);
+      const updatedData = await syncContacts(page, size);
+      setContacts(updatedData.content);
+      setTotalElements(updatedData.totalElements);
+      setTotalPages(updatedData.totalPages);
     } catch (error) {
       console.error("Erro ao sincronizar contatos:", error);
     } finally {
@@ -117,6 +147,15 @@ function ContactsPage() {
               </table>
             </div>
           </div>
+          <GridPagination
+            page={page}
+            size={size}
+            totalElements={totalElements}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            onSizeChange={handleSizeChange}
+            itemLabel="contatos"
+          />
         </div>
       )}
     </div>

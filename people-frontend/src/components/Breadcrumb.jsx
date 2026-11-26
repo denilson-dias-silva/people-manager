@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 function Breadcrumb({ title, items = [] }) {
   return (
     <div className="header-breadcrumb">
-      <div className="container-fluid">
+      <div className="">
         <div className="row">
           <div className="col-sm-6">
             <h1 className="mb-0 fs-3">{title}</h1>

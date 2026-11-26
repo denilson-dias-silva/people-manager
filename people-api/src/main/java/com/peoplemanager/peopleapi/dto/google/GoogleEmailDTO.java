@@ -1,8 +1,13 @@
 package com.peoplemanager.peopleapi.dto.google;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.Data;
+import lombok.*;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GoogleEmailDTO {

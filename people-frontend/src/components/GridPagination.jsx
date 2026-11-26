@@ -5,6 +5,7 @@ function GridPagination({
   totalPages,
   onPageChange,
   onSizeChange,
+  itemLabel = "usuários",
 }) {
   const firstItem = totalElements === 0 ? 0 : page * size + 1;
   const lastItem = Math.min((page + 1) * size, totalElements);
@@ -13,15 +14,15 @@ function GridPagination({
     <div className="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2" style={{ borderTop: "none" }}>
       <div className="d-flex flex-wrap align-items-center gap-3">
         <span className="fs-7 text-body-secondary">
-          Exibindo {firstItem} a {lastItem} de {totalElements} usuários
+          Exibindo {firstItem} a {lastItem} de {totalElements} {itemLabel}
         </span>
 
         <div className="d-flex align-items-center gap-2">
-          <label htmlFor="user-page-size" className="fs-7 text-body-secondary">
+          <label htmlFor={`page-size-${itemLabel}`} className="fs-7 text-body-secondary">
             Itens por página
           </label>
           <select
-            id="user-page-size"
+            id={`page-size-${itemLabel}`}
             className="form-select form-select-sm w-auto"
             aria-label="Itens por página"
             value={size}
@@ -36,7 +37,7 @@ function GridPagination({
         </div>
       </div>
 
-      <nav className="ms-auto" aria-label="Navegação da lista de usuários">
+      <nav className="ms-auto" aria-label={`Navegação da lista de ${itemLabel}`}>
         <ul className="pagination pagination-sm m-0">
           <li className={`page-item ${page === 0 ? "disabled" : ""}`}>
             <button
