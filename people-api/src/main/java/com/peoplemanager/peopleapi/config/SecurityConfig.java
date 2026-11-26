@@ -79,6 +79,7 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(List.of(
+                "https://people-manager.denilson-dias.workers.dev",
                 "http://localhost:3001",  // seu front
                 "http://localhost:5173"   // opcional (Vite)
         ));
