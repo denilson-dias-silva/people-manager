@@ -34,3 +34,18 @@ http://localhost:5173/
 # 6 LOGIN FRONT:
 * user: user_admin
 * pass: 123456
+
+## -------------------------------------------------------------------------
+# 7 DATABASE PRODUÇÃO:
+https://neon.com/
+* login: github
+
+## -------------------------------------------------------------------------
+# 8 DEPLOY BACKEND:
+https://render.com/
+* login: github
+
+## -------------------------------------------------------------------------
+# 9 DEPLOY FRONT:
+https://dash.cloudflare.com/
+* login: github
