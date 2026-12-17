@@ -206,4 +206,46 @@ class UserServiceTest {
         // Act + Assert
         assertThrows(ResourceNotFoundException.class, () -> service.findById(1L));
     }
+
+    // =========================
+    // FIND BY NAME
+    // =========================
+
+    @Test
+    void shouldFindUsersByName() {
+        var pageable = PageRequest.of(0, 5);
+        User user = TestUtil.ganerateUser(1L, "user1", null);
+        UserDTO dto = TestUtil.ganerateUserDTO(1L, "user1");
+
+        when(repository.findByNameContainingIgnoreCase("user", pageable))
+                .thenReturn(new PageImpl<>(List.of(user), pageable, 1));
+        when(mapper.toDTO(user)).thenReturn(dto);
+
+        Page<UserDTO> result = service.findByName("user", pageable);
+
+        assertEquals(1, result.getContent().size());
+        assertEquals("user1", result.getContent().getFirst().getUsername());
+        verify(repository).findByNameContainingIgnoreCase("user", pageable);
+    }
+
+    // =========================
+    // FIND BY ROLE
+    // =========================
+
+    @Test
+    void shouldFindUsersByRole() {
+        var pageable = PageRequest.of(0, 5);
+        User user = TestUtil.ganerateUser(1L, "user1", null);
+        UserDTO dto = TestUtil.ganerateUserDTO(1L, "user1", "ROLE_USER");
+
+        when(repository.findDistinctByRoles_Name("ROLE_USER", pageable))
+                .thenReturn(new PageImpl<>(List.of(user), pageable, 1));
+        when(mapper.toDTO(user)).thenReturn(dto);
+
+        Page<UserDTO> result = service.findByRole("ROLE_USER", pageable);
+
+        assertEquals(1, result.getContent().size());
+        assertTrue(result.getContent().getFirst().getRoles().contains("ROLE_USER"));
+        verify(repository).findDistinctByRoles_Name("ROLE_USER", pageable);
+    }
 }

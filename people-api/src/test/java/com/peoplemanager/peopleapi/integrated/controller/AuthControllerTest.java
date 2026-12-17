@@ -9,7 +9,7 @@ import com.peoplemanager.peopleapi.enums.UserStatus;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import com.peoplemanager.peopleapi.service.JwtService;
-import com.peoplemanager.peopleapi.service.RefreshTokenService;
+import com.peoplemanager.peopleapi.service.AuthTokenService;
 import com.peoplemanager.peopleapi.util.TestUtil;
 import jakarta.transaction.Transactional;
 import jakarta.servlet.http.Cookie;
@@ -56,7 +56,7 @@ class AuthControllerTest {
     private UserDetailsService userDetailsService;
 
     @Autowired
-    private RefreshTokenService refreshTokenService;
+    private AuthTokenService authTokenService;
 
     @Autowired
     private RefreshTokenRepository refreshTokenRepository;
@@ -133,7 +133,7 @@ class AuthControllerTest {
         User user = TestUtil.ganerateUser(null, "john", passwordEncoder.encode("123"), role);
         userRepository.save(user);
 
-        String refreshToken = refreshTokenService.create("john").getToken();
+        String refreshToken = authTokenService.create("john", AuthTokenService.ONE_WEEK_ON_MILLIS).getToken();
 
         mockMvc.perform(post("/auth/refresh")
                         .cookie(new Cookie("refresh_token", refreshToken)))
@@ -166,7 +166,7 @@ class AuthControllerTest {
         userRepository.save(user);
 
         // Criamos o refresh token para o usuário
-        String refreshTokenStr = refreshTokenService.create("john").getToken();
+        String refreshTokenStr = authTokenService.create("john", AuthTokenService.ONE_WEEK_ON_MILLIS).getToken();
 
         // Verificamos se ele REALMENTE existe antes de começar
         assertTrue(refreshTokenRepository.findByToken(refreshTokenStr).isPresent());

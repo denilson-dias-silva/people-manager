@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { login, setToken } from "../../services/authService";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -72,6 +73,11 @@ function Login() {
               "Entrar"
             )}
           </button>
+
+          <p className="mt-3">
+            <Link to="/recuperar-senha">Recuperar Senha</Link>
+          </p>
+
         </form>
 
         {error && <p className="text-danger text-center mt-3">{error}</p>}

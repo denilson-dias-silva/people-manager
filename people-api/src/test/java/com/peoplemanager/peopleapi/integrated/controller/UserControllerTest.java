@@ -6,7 +6,7 @@ import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
 import com.peoplemanager.peopleapi.service.JwtService;
-import com.peoplemanager.peopleapi.service.RefreshTokenService;
+import com.peoplemanager.peopleapi.service.AuthTokenService;
 import com.peoplemanager.peopleapi.service.UserService;
 import com.peoplemanager.peopleapi.util.TestUtil;
 import jakarta.transaction.Transactional;
@@ -57,7 +57,7 @@ class UserControllerTest {
     private UserDetailsService userDetailsService;
 
     @Autowired
-    private RefreshTokenService refreshTokenService;
+    private AuthTokenService authTokenService;
 
     @Autowired
     private RefreshTokenRepository refreshTokenRepository;
@@ -93,6 +93,28 @@ class UserControllerTest {
         mockMvc.perform(get("/users/{id}", userSaved.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("usuario-1"));
+    }
+
+    @Test
+    @WithMockUser(username = "user", authorities = {"READ_USER"})
+    void shouldReturnUsersByName() throws Exception {
+        mockMvc.perform(get("/users/name/{name}", "Peter")
+                        .param("page", "0")
+                        .param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath("$.content[0].name").value("Peter Parker"));
+    }
+
+    @Test
+    @WithMockUser(username = "user", authorities = {"READ_USER"})
+    void shouldReturnUsersByRole() throws Exception {
+        mockMvc.perform(get("/users/role/{roleName}", "ROLE_USER")
+                        .param("page", "0")
+                        .param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath("$.content[0].roles", hasItem("ROLE_USER")));
     }
 
     @Test

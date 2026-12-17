@@ -10,6 +10,31 @@ spring:
   application:
     name: people-api
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+    consumer:
+      group-id: email-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.peoplemanager.peopleapi.dto.email
+
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
   datasource:
     url: jdbc:postgresql://localhost:5432/people_db
     username: people_user
@@ -52,7 +77,7 @@ logging:
       rollingpolicy:
         max-file-size: 5MB       # 🔥 tamanho máximo por arquivo
         max-history: 4           # 🔁 quantidade de arquivos antigos
-        total-size-cap: 20MB     # 🧱 limite total de todos os logs    
+        total-size-cap: 20MB     # 🧱 limite total de todos os logs
 
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

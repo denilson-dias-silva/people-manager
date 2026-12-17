@@ -84,6 +84,15 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.FORBIDDEN, ex.getMessage(), request);
     }
 
+    @ExceptionHandler(ResetPasswordException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED) // Aqui definimos o 401
+    public ApiError handleResetPassword(ResetPasswordException ex, HttpServletRequest request) {
+
+        log.warn("Reset Password error: {} {} -> {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+
+        return buildError(HttpStatus.UNAUTHORIZED, ex.getMessage(), request);
+    }
+
     // 🔐 Erros de autenticação
     @ExceptionHandler({BadCredentialsException.class, InternalAuthenticationServiceException.class})
     @ResponseStatus(HttpStatus.UNAUTHORIZED)

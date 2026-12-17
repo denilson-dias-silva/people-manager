@@ -4,6 +4,8 @@ import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
 import Login from "../pages/home/LoginPage";
+import RecoverPasswordPage from "../pages/home/RecoverPasswordPage";
+import UpdatePasswordPage from "../pages/home/UpdatePasswordPage";
 import Home from "../pages/home/HomePage";
 import PageTeste from "../pages/PageTeste";
 
@@ -39,6 +41,24 @@ function AppRoutes() {
           </PublicRoute>
         }
       />
+      <Route
+        path="/recuperar-senha"
+        element={
+          <PublicRoute>
+            <RecoverPasswordPage />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/update-password"
+        element={
+          <PublicRoute>
+            <UpdatePasswordPage />
+          </PublicRoute>
+        }
+      />
+
+
 
 {/* rotas protegidas com layout =================================================*/}
       {/*HOME--------------------------------------------------------------------*/}

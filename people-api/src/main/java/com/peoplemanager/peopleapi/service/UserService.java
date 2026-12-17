@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -66,6 +67,7 @@ public class UserService {
 
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setUpdatedAt(LocalDateTime.now());
 
         Set<Role> roles = new HashSet<>(roleRepository.findAllById(dto.getRoleIds()));
 
@@ -88,6 +90,16 @@ public class UserService {
 
         log.info("Usuário {} localizao.", user.getUsername());
         return mapper.toDTO(user);
+    }
+
+    public Page<UserDTO> findByName(String name, Pageable pageable) {
+        return repository.findByNameContainingIgnoreCase(name, pageable)
+                .map(mapper::toDTO);
+    }
+
+    public Page<UserDTO> findByRole(String roleName, Pageable pageable) {
+        return repository.findDistinctByRoles_Name(roleName, pageable)
+                .map(mapper::toDTO);
     }
 
 }

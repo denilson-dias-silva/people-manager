@@ -4,7 +4,6 @@ import com.peoplemanager.peopleapi.dto.user.CreateUserDTO;
 import com.peoplemanager.peopleapi.dto.user.UserDTO;
 import com.peoplemanager.peopleapi.service.UserService;
 import jakarta.validation.Valid;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -21,21 +20,6 @@ public class UserController {
 
     public UserController(UserService service) {
         this.service = service;
-    }
-
-    @GetMapping
-    @PreAuthorize("hasAuthority('READ_USER')")
-    public Page<UserDTO> findAll(
-            @PageableDefault(size = 5, sort = "id", direction = Sort.Direction.ASC)
-            Pageable pageable
-    ) {
-        return service.findAll(pageable);
-    }
-
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('READ_USER')")
-    public UserDTO findById(@PathVariable Long id) {
-        return service.findById(id);
     }
 
     @PostMapping
@@ -56,4 +40,32 @@ public class UserController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping
+    @PreAuthorize("hasAuthority('READ_USER')")
+    public Page<UserDTO> findAll(
+            @PageableDefault(size = 5, sort = "id", direction = Sort.Direction.ASC)
+            Pageable pageable
+    ) {
+        return service.findAll(pageable);
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('READ_USER')")
+    public UserDTO findById(@PathVariable Long id) {
+        return service.findById(id);
+    }
+
+    @GetMapping("/name/{name}")
+    @PreAuthorize("hasAuthority('READ_USER')")
+    public Page<UserDTO> findByName(@PathVariable String name, Pageable pageable) {
+        return service.findByName(name, pageable);
+    }
+
+    @GetMapping("/role/{roleName}")
+    @PreAuthorize("hasAuthority('READ_USER')")
+    public Page<UserDTO> findByRole(@PathVariable String roleName, Pageable pageable) {
+        return service.findByRole(roleName, pageable);
+    }
+
 }

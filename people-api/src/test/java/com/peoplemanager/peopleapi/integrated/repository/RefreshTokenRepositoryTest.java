@@ -5,7 +5,7 @@ import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.enums.UserStatus;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
-import com.peoplemanager.peopleapi.service.RefreshTokenService;
+import com.peoplemanager.peopleapi.service.AuthTokenService;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
@@ -23,13 +23,11 @@ import static org.junit.jupiter.api.Assertions.*;
 @Transactional
 public class RefreshTokenRepositoryTest {
 
-    private static final long ONE_WEEK_ON_MILLIS = 1000L * 60 * 60 * 24 * 7;
-
     @Autowired
     private RefreshTokenRepository refreshRepository;
 
     @Autowired
-    private RefreshTokenService refreshTokenService;
+    private AuthTokenService authTokenService;
 
     @Autowired
     private UserRepository userRepository;
@@ -52,7 +50,7 @@ public class RefreshTokenRepositoryTest {
 
         // ACT
         // Chamamos o SERVICE (a lógica de negócio real)
-        RefreshToken newToken = refreshTokenService.create("user1");
+        RefreshToken newToken = authTokenService.create("user1", AuthTokenService.ONE_WEEK_ON_MILLIS);
 
         // ASSERT
         assertNotNull(newToken.getId());
@@ -66,7 +64,7 @@ public class RefreshTokenRepositoryTest {
 
         // Verificamos se a data de expiração está correta (aproximadamente 7 dias)
         long diff = newToken.getExpiration().getTime() - System.currentTimeMillis();
-        assertTrue(diff > 0 && diff <= RefreshTokenService.ONE_WEEK_ON_MILLIS);
+        assertTrue(diff > 0 && diff <= AuthTokenService.ONE_WEEK_ON_MILLIS);
     }
     
     
@@ -110,7 +108,7 @@ public class RefreshTokenRepositoryTest {
         refreshRepository.saveAndFlush(token);
         entityManager.clear();
 
-        RefreshToken result = refreshTokenService.validate(token.getToken());
+        RefreshToken result = authTokenService.validate(token.getToken());
         assertEquals("uuid", result.getToken());
     }
 
@@ -139,7 +137,7 @@ public class RefreshTokenRepositoryTest {
         entityManager.clear();
 
         RuntimeException ex = assertThrows(RuntimeException.class, ()
-                -> refreshTokenService.validate("wrong-uuid"));
+                -> authTokenService.validate("wrong-uuid"));
         assertEquals("Token inválido", ex.getMessage());
     }
 
@@ -149,12 +147,12 @@ public class RefreshTokenRepositoryTest {
         userRepository.saveAndFlush(user);
 
         RefreshToken token = generateRefreshToken(user, "uuid");
-        token.setExpiration(new Date(System.currentTimeMillis() - (ONE_WEEK_ON_MILLIS * 2)));
+        token.setExpiration(new Date(System.currentTimeMillis() - (AuthTokenService.ONE_WEEK_ON_MILLIS * 2)));
         refreshRepository.saveAndFlush(token);
         entityManager.clear();
 
         RuntimeException ex = assertThrows(RuntimeException.class, ()
-                -> refreshTokenService.validate(token.getToken()));
+                -> authTokenService.validate(token.getToken()));
         assertEquals("Token expirado", ex.getMessage());
 
         entityManager.clear(); // Limpa para garantir leitura do banco
@@ -165,7 +163,7 @@ public class RefreshTokenRepositoryTest {
         RefreshToken token = new RefreshToken();
         token.setUser(user);
         token.setToken(uuid);
-        token.setExpiration(new Date(System.currentTimeMillis() + ONE_WEEK_ON_MILLIS));
+        token.setExpiration(new Date(System.currentTimeMillis() + AuthTokenService.ONE_WEEK_ON_MILLIS));
 
         return token;
     }

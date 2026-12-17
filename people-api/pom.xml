@@ -176,6 +176,26 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- MENSAGERIA ****************************************************************************** -->
+
+        <!-- Kafka - Spring Boot gerencia a versão, então não precisa informar <version>-->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+
+        <!-- Thymeleaf - motor de template para renderização de páginas HTML/Email -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- Starter de email -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>

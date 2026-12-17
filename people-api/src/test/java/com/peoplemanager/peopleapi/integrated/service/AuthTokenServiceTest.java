@@ -4,7 +4,7 @@ import com.peoplemanager.peopleapi.entity.RefreshToken;
 import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
-import com.peoplemanager.peopleapi.service.RefreshTokenService;
+import com.peoplemanager.peopleapi.service.AuthTokenService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
-public class RefreshTokenServiceTest {
+public class AuthTokenServiceTest {
 
     @Autowired
-    private RefreshTokenService refreshTokenService;
+    private AuthTokenService authTokenService;
 
     @Autowired
     private RefreshTokenRepository refreshRepository;
@@ -39,8 +39,8 @@ public class RefreshTokenServiceTest {
     @DisplayName("Deve criar um novo token e remover tokens antigos do mesmo usuário")
     void shouldCreateRefreshTokenAndCleanupOldOnes() {
         // ARRANGE
-        // Usamos o "user_01" que já existe via migration
-        String username = "user_01";
+        // Usa o usuário "user01" criado pela migration V1.
+        String username = "user01";
         User user = userRepository.findByUsername(username).orElseThrow();
 
         // Criamos um token manual "sujo" para garantir que o service vai limpá-lo
@@ -53,7 +53,7 @@ public class RefreshTokenServiceTest {
         entityManager.clear();
 
         // ACT
-        RefreshToken newToken = refreshTokenService.create(username);
+        RefreshToken newToken = authTokenService.create(username, AuthTokenService.ONE_WEEK_ON_MILLIS);
 
         // ASSERT
         assertNotNull(newToken.getId());
@@ -74,13 +74,13 @@ public class RefreshTokenServiceTest {
     @DisplayName("Deve validar um token com sucesso se ele não estiver expirado")
     void shouldValidateTokenSuccessfully() {
         // ARRANGE
-        String username = "user_02"; // Da migration
-        RefreshToken token = refreshTokenService.create(username);
+        String username = "user02"; // Criado pela migration V1.
+        RefreshToken token = authTokenService.create(username, AuthTokenService.ONE_WEEK_ON_MILLIS);
         entityManager.flush();
         entityManager.clear();
 
         // ACT
-        RefreshToken result = refreshTokenService.validate(token.getToken());
+        RefreshToken result = authTokenService.validate(token.getToken());
 
         // ASSERT
         assertNotNull(result);
@@ -91,7 +91,7 @@ public class RefreshTokenServiceTest {
     @DisplayName("Deve lançar exceção e remover o token se ele estiver expirado")
     void shouldThrowExceptionAndRemoveTokenWhenExpired() {
         // ARRANGE
-        User user = userRepository.findByUsername("user_01").orElseThrow();
+        User user = userRepository.findByUsername("user01").orElseThrow();
 
         RefreshToken expiredToken = new RefreshToken();
         expiredToken.setUser(user);
@@ -104,7 +104,7 @@ public class RefreshTokenServiceTest {
 
         // ACT & ASSERT
         RuntimeException ex = assertThrows(RuntimeException.class, () ->
-                refreshTokenService.validate("expired-uuid")
+                authTokenService.validate("expired-uuid")
         );
 
         assertEquals("Token expirado", ex.getMessage());
@@ -120,7 +120,7 @@ public class RefreshTokenServiceTest {
     void shouldThrowExceptionWhenTokenNotFound() {
         // ACT & ASSERT
         RuntimeException ex = assertThrows(RuntimeException.class, () ->
-                refreshTokenService.validate("token-que-nao-existe")
+                authTokenService.validate("token-que-nao-existe")
         );
         assertEquals("Token inválido", ex.getMessage());
     }
@@ -129,11 +129,11 @@ public class RefreshTokenServiceTest {
     @DisplayName("Deve deletar token pelo valor da String")
     void shouldDeleteTokenByString() {
         // ARRANGE
-        RefreshToken token = refreshTokenService.create("user_01");
+        RefreshToken token = authTokenService.create("user01", AuthTokenService.ONE_WEEK_ON_MILLIS);
         String tokenStr = token.getToken();
 
         // ACT
-        refreshTokenService.delete(tokenStr);
+        authTokenService.delete(tokenStr);
         entityManager.flush();
         entityManager.clear();
 

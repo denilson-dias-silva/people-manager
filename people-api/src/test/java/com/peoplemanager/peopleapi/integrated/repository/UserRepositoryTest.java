@@ -1,16 +1,21 @@
 package com.peoplemanager.peopleapi.integrated.repository;
 
+import com.peoplemanager.peopleapi.entity.Role;
 import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.enums.UserStatus;
 import com.peoplemanager.peopleapi.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,6 +26,9 @@ class UserRepositoryTest {
 
     @Autowired
     private UserRepository repository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     // ✅ CREATE + FIND BY ID
     @Test
@@ -44,6 +52,37 @@ class UserRepositoryTest {
 
         assertTrue(result.isPresent());
         assertEquals("user1", result.get().getUsername());
+    }
+
+    @Test
+    void shouldFindUsersByPartialNameIgnoringCase() {
+        repository.save(generateUser("Ana Silva"));
+        repository.save(generateUser("ana souza"));
+
+        Page<User> result = repository.findByNameContainingIgnoreCase("ANA", PageRequest.of(0, 10));
+
+        assertEquals(2, result.getContent().size());
+    }
+
+    @Test
+    void shouldFindUsersByRole() {
+        Role role = new Role();
+        role.setName("ROLE_TEST_SEARCH");
+        entityManager.persist(role);
+
+        User user = generateUser("role-search-user");
+        user.setRoles(Set.of(role));
+        repository.save(user);
+        repository.flush();
+        entityManager.clear();
+
+        Page<User> result = repository.findDistinctByRoles_Name(
+                "ROLE_TEST_SEARCH",
+                PageRequest.of(0, 10)
+        );
+
+        assertEquals(1, result.getContent().size());
+        assertEquals("role-search-user", result.getContent().getFirst().getUsername());
     }
 
     // ❌ USERNAME NÃO EXISTE

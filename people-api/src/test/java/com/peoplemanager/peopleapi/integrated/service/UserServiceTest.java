@@ -59,8 +59,8 @@ public class UserServiceTest {
 
 	@Test
 	void shouldThrowExceptionWhenUsernameAlreadyExists() {
-		// ARRANGE - "user_01" já existe na migration
-		CreateUserDTO dto = generateCreateUserDTO("user_01","qualquer_coisa", Set.of(1L));
+		// ARRANGE - "user01" já existe na migration
+		CreateUserDTO dto = generateCreateUserDTO("user01","qualquer_coisa", Set.of(1L));
 
 		// ACT & ASSERT
 		BusinessException ex = assertThrows(BusinessException.class, () -> userService.create(dto));
@@ -90,12 +90,12 @@ public class UserServiceTest {
 
 	@Test
 	void shouldFindUserById() {
-		// ACT - Usando o user_01 (ID 1L) da migration
+		// ACT - Usando o user01 (ID 1L) da migration
 		UserDTO result = userService.findById(1L);
 
 		// ASSERT
 		assertNotNull(result);
-		assertEquals("user_01", result.getUsername());
+		assertEquals("user01", result.getUsername());
 	}
 
 	@Test

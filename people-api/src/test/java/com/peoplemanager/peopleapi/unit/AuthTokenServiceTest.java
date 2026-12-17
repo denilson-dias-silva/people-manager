@@ -4,7 +4,7 @@ import com.peoplemanager.peopleapi.entity.RefreshToken;
 import com.peoplemanager.peopleapi.entity.User;
 import com.peoplemanager.peopleapi.repository.RefreshTokenRepository;
 import com.peoplemanager.peopleapi.repository.UserRepository;
-import com.peoplemanager.peopleapi.service.RefreshTokenService;
+import com.peoplemanager.peopleapi.service.AuthTokenService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -20,7 +20,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class RefreshTokenServiceTest {
+class AuthTokenServiceTest {
 
     @Mock
     private RefreshTokenRepository refreshRepository;
@@ -29,7 +29,7 @@ class RefreshTokenServiceTest {
     private UserRepository userRepository;
 
     @InjectMocks
-    private RefreshTokenService service;
+    private AuthTokenService service;
 
     @Test
     void shouldCreateRefreshTokenSuccessfully() {
@@ -48,7 +48,7 @@ class RefreshTokenServiceTest {
         when(refreshRepository.save(any(RefreshToken.class))).thenReturn(savedToken);
 
         // Act
-        RefreshToken result = service.create(username);
+        RefreshToken result = service.create(username, AuthTokenService.ONE_WEEK_ON_MILLIS);
 
         // Assert
         assertNotNull(result);
@@ -59,6 +59,31 @@ class RefreshTokenServiceTest {
         ArgumentCaptor<RefreshToken> captor = ArgumentCaptor.forClass(RefreshToken.class);
         verify(refreshRepository).save(captor.capture());
         assertNotNull(captor.getValue().getToken()); // Verifica se o UUID foi gerado
+        assertTrue(captor.getValue().getToken().matches(
+                "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+        ));
+    }
+
+    @Test
+    void shouldCreateNumericTokenWithRequestedLength() {
+        String username = "user1";
+        User user = new User();
+        user.setId(10L);
+        user.setUsername(username);
+
+        when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
+        when(refreshRepository.save(any(RefreshToken.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        RefreshToken result = service.create(username, AuthTokenService.FIFTEEN_MINUTES_ON_MILLIS, 6);
+
+        assertTrue(result.getToken().matches("\\d{6}"));
+    }
+
+    @Test
+    void shouldRejectInvalidNumericTokenLength() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.create("user1", AuthTokenService.FIFTEEN_MINUTES_ON_MILLIS, 0));
     }
 
     @Test

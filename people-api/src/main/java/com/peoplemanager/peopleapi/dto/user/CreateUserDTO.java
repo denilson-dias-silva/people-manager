@@ -1,6 +1,8 @@
 package com.peoplemanager.peopleapi.dto.user;
 
 import lombok.*;
+
+import java.time.LocalDateTime;
 import java.util.Set;
 
 @Builder
@@ -17,6 +19,8 @@ public class CreateUserDTO {
     private String thumbnailKey;
     private String thumbnailContentType;
     private Integer status;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
     private Set<Long> roleIds;
 
 }

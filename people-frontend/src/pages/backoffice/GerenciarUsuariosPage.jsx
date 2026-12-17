@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getUsers } from "../../services/userService";
+import { getUsers, getUsersByName, getUsersByRole } from "../../services/userService";
+import { getRoles } from "../../services/roleService";
 import { userStatus } from "../../constants/userStatus";
 import { roleDescription } from "../../constants/roleDescription";
 import GridPagination from "../../components/GridPagination"
@@ -14,32 +15,66 @@ function GerenciarUsuariosPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchDraft, setSearchDraft] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [roles, setRoles] = useState([]);
+  const [rolesLoading, setRolesLoading] = useState(true);
 
   useEffect(() => {
     let isCurrentRequest = true;
 
-    getUsers(page, size)
+    getRoles()
       .then((data) => {
-        if (!isCurrentRequest) return;
-
-        setUsers(data.content);
-        setTotalElements(data.totalElements);
-        setTotalPages(data.totalPages);
+        if (isCurrentRequest) setRoles(data);
       })
-      .catch((error) => {
+      .catch((requestError) => {
         if (!isCurrentRequest) return;
 
-        console.error("Erro ao carregar usuários:", error);
-        setError("Não foi possível carregar os usuários.");
+        console.error("Erro ao carregar roles:", requestError);
       })
       .finally(() => {
-        if (isCurrentRequest) setLoading(false);
+        if (isCurrentRequest) setRolesLoading(false);
       });
 
     return () => {
       isCurrentRequest = false;
     };
-  }, [page, size]);
+  }, []);
+
+  useEffect(() => {
+    let isCurrentRequest = true;
+    const normalizedSearch = searchTerm.trim();
+
+    setLoading(true);
+    setError("");
+
+    async function loadUsers() {
+      try {
+        const data = normalizedSearch
+          ? await getUsersByName(normalizedSearch, page, size)
+          : await getUsers(page, size);
+
+        if (!isCurrentRequest) return;
+
+        setUsers(data.content);
+        setTotalElements(data.totalElements);
+        setTotalPages(data.totalPages);
+      } catch (error) {
+        if (!isCurrentRequest) return;
+
+        console.error("Erro ao carregar usuários:", error);
+        setError("Não foi possível carregar os usuários.");
+      } finally {
+        if (isCurrentRequest) setLoading(false);
+      }
+    }
+
+    loadUsers();
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [page, size, searchTerm]);
 
   const handlePageChange = (nextPage) => {
     if (nextPage === page) return;
@@ -47,6 +82,18 @@ function GerenciarUsuariosPage() {
     setLoading(true);
     setError("");
     setPage(nextPage);
+  };
+
+  const handleSearchChange = (event) => {
+    setSearchDraft(event.target.value);
+  };
+
+  const handleSearchBlur = () => {
+    const normalizedSearch = searchDraft.trim();
+
+    setSearchDraft(normalizedSearch);
+    setSearchTerm(normalizedSearch);
+    setPage(0);
   };
 
   const handleSizeChange = (nextSize) => {
@@ -86,14 +133,35 @@ function GerenciarUsuariosPage() {
                             <span className="input-group-text">
                               <i className="bi bi-search" aria-hidden="true"></i>
                             </span>
-                            <input type="search" id="user-search" className="form-control" placeholder="Search users" aria-label="Search users" style={{ width: "180px" }}></input>
+                            <input 
+                              type="search" 
+                              id="user-search" 
+                              className="form-control" 
+                              placeholder="Search users" 
+                              aria-label="Search users" 
+                              style={{ width: "180px" }}
+                              value={searchDraft}
+                              onChange={handleSearchChange}
+                              onBlur={handleSearchBlur}
+                            ></input>
                           </div>
-                          <select id="user-role-filter" className="form-select form-select-sm w-auto" aria-label="Filter by role">
-                            <option value="all" selected="">All roles</option>
-                            <option value="administrator">Administrator</option>
-                            <option value="editor">Editor</option>
-                            <option value="author">Author</option>
-                            <option value="subscriber">Subscriber</option>
+                          <select
+                            id="user-role-filter"
+                            className="form-select form-select-sm w-auto"
+                            aria-label="Filtrar por perfil"
+                            disabled={rolesLoading}
+                          >
+                            <option value="all">Todos os perfis</option>
+                            {!rolesLoading && roles.map((role) => {
+                              const roleName = typeof role === "string" ? role : role.name;
+                              const description = roleDescription(roleName);
+
+                              return (
+                                <option key={role.id ?? roleName} value={roleName}>
+                                  {description.label}
+                                </option>
+                              );
+                            })}
                           </select>
                           <button type="button" className="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal-add-user">
                             <i className="bi bi-person-plus-fill me-1" aria-hidden="true"> </i>
